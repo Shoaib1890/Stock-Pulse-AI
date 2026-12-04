@@ -1,24 +1,34 @@
-import { Brain, TrendingUp, TrendingDown, Minus } from "lucide-react";
-import { sentimentConfig, SentimentSummaryItem } from "./SentimentIndicator";
+import { useState } from "react";
+import { Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { sentimentConfig } from "./SentimentIndicator";
+import type { SentimentLabel, SentimentSummaryItem } from "@/types/market";
 
 interface SentimentBreakdownProps {
   items: SentimentSummaryItem[];
   loading?: boolean;
 }
 
-const SentimentBreakdown = ({ items, loading = false }: SentimentBreakdownProps) => {
+const SentimentBreakdown = ({
+  items,
+  loading = false,
+}: SentimentBreakdownProps) => {
+  const [filter, setFilter] = useState<"all" | SentimentLabel>("all");
+
   if (loading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="animate-pulse bg-white rounded-xl border border-slate-200 p-4 space-y-2.5">
-            <div className="h-3 bg-slate-200 rounded w-full" />
-            <div className="h-3 bg-slate-200 rounded w-4/5" />
+          <div
+            key={i}
+            className="animate-pulse bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-2.5"
+          >
+            <div className="h-3.5 bg-slate-200 dark:bg-slate-800 rounded w-full" />
+            <div className="h-3.5 bg-slate-200 dark:bg-slate-800 rounded w-4/5" />
             <div className="flex items-center justify-between mt-3">
-              <div className="h-4 bg-slate-100 rounded-full w-16" />
-              <div className="h-3 bg-slate-100 rounded w-8" />
+              <div className="h-4 bg-slate-100 dark:bg-slate-800 rounded-full w-16" />
+              <div className="h-3 bg-slate-100 dark:bg-slate-800 rounded w-12" />
             </div>
-            <div className="h-3 bg-slate-100 rounded w-3/4" />
+            <div className="h-3 bg-slate-100 dark:bg-slate-800 rounded w-3/4" />
           </div>
         ))}
       </div>
@@ -27,48 +37,83 @@ const SentimentBreakdown = ({ items, loading = false }: SentimentBreakdownProps)
 
   if (items.length === 0) return null;
 
+  const filtered =
+    filter === "all" ? items : items.filter((item) => item.sentiment === filter);
+
+  const counts = {
+    all: items.length,
+    positive: items.filter((i) => i.sentiment === "positive").length,
+    neutral: items.filter((i) => i.sentiment === "neutral").length,
+    negative: items.filter((i) => i.sentiment === "negative").length,
+  };
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {items.map((item, idx) => {
-        const c = sentimentConfig[item.sentiment] ?? sentimentConfig.neutral;
-        const Icon =
-          item.sentiment === "positive"
-            ? TrendingUp
-            : item.sentiment === "negative"
-            ? TrendingDown
-            : Minus;
-
-        return (
-          <div
-            key={idx}
-            className={`rounded-xl border p-4 flex flex-col gap-3 ${c.bg} ${c.border}`}
+    <div className="space-y-4">
+      <div className="flex items-center gap-2 flex-wrap">
+        {(
+          [
+            { id: "all", label: "All" },
+            { id: "positive", label: "Bullish" },
+            { id: "neutral", label: "Neutral" },
+            { id: "negative", label: "Bearish" },
+          ] as const
+        ).map((pill) => (
+          <button
+            key={pill.id}
+            type="button"
+            onClick={() => setFilter(pill.id)}
+            className={`text-xs px-3 py-1 rounded-full border font-medium transition-colors ${
+              filter === pill.id
+                ? "bg-blue-600 text-white border-blue-600"
+                : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400"
+            }`}
           >
-            {/* Headline */}
-            <p className="text-sm font-semibold text-slate-800 leading-snug line-clamp-3 flex-1">
-              {item.headline}
-            </p>
+            {pill.label} ({counts[pill.id]})
+          </button>
+        ))}
+      </div>
 
-            {/* Sentiment + confidence row */}
-            <div className="flex items-center justify-between">
-              <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${c.text}`}>
-                <span className={`w-2 h-2 rounded-full ${c.dot}`} />
-                <Icon className="h-3.5 w-3.5" />
-                <span className="capitalize">{item.sentiment}</span>
-              </span>
-              <span className="text-xs font-semibold text-slate-500 bg-white/70 px-2 py-0.5 rounded-full border border-slate-200">
-                {item.confidence}% confidence
-              </span>
-            </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {filtered.map((item, idx) => {
+          const c = sentimentConfig[item.sentiment] ?? sentimentConfig.neutral;
+          const Icon =
+            item.sentiment === "positive"
+              ? TrendingUp
+              : item.sentiment === "negative"
+                ? TrendingDown
+                : Minus;
 
-            {/* Reason */}
-            {item.reason && (
-              <p className="text-xs text-slate-500 leading-relaxed border-t border-black/5 pt-2.5">
-                {item.reason}
+          return (
+            <div
+              key={`${item.headline}-${idx}`}
+              className={`rounded-xl border p-4 flex flex-col gap-3 ${c.bg} ${c.border}`}
+            >
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug line-clamp-3 flex-1">
+                {item.headline}
               </p>
-            )}
-          </div>
-        );
-      })}
+
+              <div className="flex items-center justify-between">
+                <span
+                  className={`inline-flex items-center gap-1.5 text-xs font-bold ${c.text}`}
+                >
+                  <span className={`w-2 h-2 rounded-full ${c.dot}`} />
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{c.label}</span>
+                </span>
+                <span className="text-xs font-mono font-semibold text-slate-500 dark:text-slate-300 bg-white/80 dark:bg-slate-900/70 px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700">
+                  {item.confidence}%
+                </span>
+              </div>
+
+              {item.reason && (
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-black/5 dark:border-white/10 pt-2.5">
+                  {item.reason}
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 };

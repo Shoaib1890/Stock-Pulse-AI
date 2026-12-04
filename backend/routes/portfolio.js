@@ -1,35 +1,54 @@
-const express = require('express');
+const express = require("express");
+const { z } = require("zod");
+const { normalizeSymbol } = require("../data/nseStocks");
+
 const router = express.Router();
 
 let portfolio = [];
 
-router.get("/", (req, res) => {
+const addStockSchema = z.object({
+  symbol: z.string().trim().min(1).max(20),
+  name: z.string().trim().max(120).optional(),
+  sector: z.string().trim().max(60).optional(),
+  price: z.number().nonnegative().optional(),
+  change: z.number().optional(),
+  changePercent: z.number().optional(),
+  quantity: z.number().positive().optional(),
+  avgPrice: z.number().nonnegative().optional(),
+});
+
+router.get("/", (_req, res) => {
   res.json(portfolio);
 });
 
-// Accept a full stock object (symbol, name, price, change, changePercent)
 router.post("/", (req, res) => {
-  const stock = req.body;
-  if (!stock || !stock.symbol) return res.status(400).json({ error: "Stock data is required" });
+  const parsed = addStockSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: "Valid stock data is required" });
+  }
 
-  // Prevent duplicates
-  const exists = portfolio.find(s => s.symbol === stock.symbol.toUpperCase());
-  if (exists) return res.status(409).json({ error: "Stock already in portfolio" });
+  const symbol = normalizeSymbol(parsed.data.symbol);
+  if (portfolio.find((s) => s.symbol === symbol)) {
+    return res.status(409).json({ error: "Stock already in portfolio" });
+  }
 
   const entry = {
-    symbol: stock.symbol.toUpperCase(),
-    name: stock.name || `${stock.symbol.toUpperCase()} Company`,
-    price: stock.price || 0,
-    change: stock.change || 0,
-    changePercent: stock.changePercent || 0,
+    symbol,
+    name: parsed.data.name || symbol,
+    sector: parsed.data.sector || "NSE Equity",
+    price: parsed.data.price ?? 0,
+    change: parsed.data.change ?? 0,
+    changePercent: parsed.data.changePercent ?? 0,
+    quantity: parsed.data.quantity ?? 1,
+    avgPrice: parsed.data.avgPrice ?? parsed.data.price ?? 0,
   };
 
   portfolio.push(entry);
-  res.json(entry);
+  res.status(201).json(entry);
 });
 
 router.delete("/:symbol", (req, res) => {
-  const symbol = req.params.symbol.toUpperCase();
+  const symbol = normalizeSymbol(req.params.symbol);
   portfolio = portfolio.filter((s) => s.symbol !== symbol);
   res.json({ message: `Removed ${symbol}` });
 });

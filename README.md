@@ -1,266 +1,146 @@
 # StockPulse India
 
-**AI-assisted Indian equity dashboard** — aggregate live market news, track an NSE-style watchlist, and score headline sentiment with a large language model.
+> **Real-time Indian Equity Intelligence & AI Copilot** — live NSE quotes, interactive 1D–1Y charts, multi-source financial news aggregation, structured AI headline sentiment, and a news-grounded streaming market copilot.
 
-**Live demo:** [https://stockpulsefinal.vercel.app/](https://stockpulsefinal.vercel.app/)
+![CI](https://github.com/Shoaib1890/alpha-stock-whisperer-india/actions/workflows/ci.yml/badge.svg)
+![React](https://img.shields.io/badge/React-18-2563eb?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-0f172a?logo=express&logoColor=white)
+![Groq](https://img.shields.io/badge/AI-Groq_Streaming-6366f1)
 
----
-
-## Overview
-
-StockPulse India is a full-stack web application for following Indian markets without jumping between news sites. Instead of scanning Economic Times, Moneycontrol, and NDTV Profit separately, users get a **single de-duplicated news feed**, a **personal watchlist**, and **AI sentiment** on headlines related to their holdings.
-
-The product flow is:
-
-1. **Browse** — market RSS feeds collected, de-duplicated, and shown newest-first
-2. **Track** — add NSE-style symbols (e.g. `RELIANCE`, `TCS`, `HDFCBANK`) to a watchlist
-3. **Filter** — articles tagged to those tickers via keyword matching
-4. **Analyze** — Groq-hosted LLaMA 3.1 classifies related headlines as positive, negative, or neutral, with confidence and a short rationale
+**Live Demo:** [stockpulsefinal.vercel.app](https://stockpulsefinal.vercel.app/)
 
 ---
 
-## Features
+## Why StockPulse India?
 
-| Area | What it does |
-| --- | --- |
-| **Market news** | Pulls multiple Indian market RSS feeds in parallel, de-duplicates by title, sorts newest-first, and paginates (20 items per page). |
-| **Infinite scroll** | Intersection Observer plus a manual “Load more” control. |
-| **Ticker tagging** | Maps 40+ NSE-style symbols to aliases (`ril` → `RELIANCE`, `hul` → `HINDUNILVR`) with longest-keyword-first matching. |
-| **Watchlist** | Add / remove holdings; overview of count, gainers vs losers, and a simple value sum. |
-| **Portfolio news** | Queries the **full cached corpus** per symbol (`GET /api/news/for-stock/:symbol`), not only the currently loaded page. |
-| **AI sentiment** | Analyzes up to 10 portfolio-related headlines; UI shows overall tilt, per-headline cards, and average confidence. |
-| **Resilience** | Per-feed failure isolation (`Promise.allSettled`), 5-minute in-memory news cache, CORS scoped by `FRONTEND_URL`, live/offline indicator on the client. |
-| **UX** | Skeleton loaders, empty states, toasts, sticky navbar, and a tabbed dashboard (Market News, Portfolio News, My Portfolio, AI Sentiment). |
+Indian retail investors typically bounce between broker terminals, Screener, Economic Times, Moneycontrol, and NDTV Profit to understand why their holdings moved. **StockPulse India** unifies live NSE pricing, portfolio P&L analytics, deduplicated financial news, and real-time LLM synthesis into one fast, dark-mode-ready dashboard.
+
+### Key Highlights
+
+- **Live Indian Market Pulse Bar** — Real-time NIFTY 50, SENSEX, BANK NIFTY, and INDIA VIX benchmarks with automatic IST NSE session status (`Open` / `Closed`).
+- **Live NSE Quotes & Interactive Charts** — Real `.NS` market data with inline sparklines, 52-week range bars, and slide-over Stock Deep-Dive charts (`1D`, `5D`, `1M`, `6M`, `1Y`).
+- **Smart NSE Autocomplete & Portfolio P&L** — Instant search across 65+ curated NSE large/mid-caps (with live Yahoo Finance fallback), per-user `localStorage` persistence with a pre-loaded NIFTY starter watchlist, editable share quantity & average buy price, Day's P&L, Total Return %, and Sector Allocation donut chart.
+- **Multi-Source Deduplicated News Feed** — Aggregates 8 Indian financial RSS feeds in parallel (`Promise.allSettled`) with 5-minute caching, pre-compiled regex ticker tagging (handling edge cases like `M&M` and `L&T`), live search, source filters, and infinite scroll.
+- **Structured AI Sentiment + Card Overlays** — Batched Groq JSON classification with retry/backoff, 15-minute headline caching, Bullish/Neutral/Bearish distribution bars, on-demand single-headline scoring, and automatic sentiment overlays on news cards.
+- **Streamed AI Daily Portfolio Brief & Q&A Copilot (SSE)** — Server-Sent Events streaming for an executive daily portfolio brief plus a news-grounded **Ask StockPulse** RAG drawer with clickable inline source citations (`[1]`, `[2]`).
+- **Production Hardening** — `helmet`, tiered `express-rate-limit` (stricter limits on AI endpoints), Zod request validation, React Query caching, Error Boundary, Dark/Light theme toggle, Vitest unit & `supertest` integration tests, and GitHub Actions CI.
 
 ---
 
 ## Architecture
 
-```
-┌─────────────────────────────────────────┐
-│  React + TypeScript (Vite)              │
-│  Tailwind CSS · shadcn/ui · React Query │
-│  VITE_API_URL → /api/*                  │
-└─────────────────┬───────────────────────┘
-                  │ HTTP JSON
-┌─────────────────▼───────────────────────┐
-│  Express 5 API (Node.js)                │
-│  /api/news  /api/stock                  │
-│  /api/portfolio  /api/sentiment         │
-└─────┬──────────────┬──────────────┬─────┘
-      │              │              │
-      ▼              ▼              ▼
-  RSS feeds     In-memory      Groq Chat
-  (ET, MC,      watchlist      Completions
-   NDTV …)                     (LLaMA 3.1)
-```
-
-**Frontend** is a single-page app (`/`). Data fetching is explicit `fetch` against the Express API; React Query is wired at the app root for future cache-centric work.
-
-**Backend** is a REST service. News aggregation is cached in process for five minutes to avoid hammering publishers. Sentiment calls Groq’s OpenAI-compatible endpoint with a strict JSON system prompt; malformed model output falls back to a neutral result so the UI never hard-fails on a single headline.
-
----
-
-## Tech stack
-
-### Client
-
-- **React 18** + **TypeScript**
-- **Vite 5** (SWC React plugin)
-- **Tailwind CSS** + **shadcn/ui** (Radix primitives)
-- **React Router 6**
-- **TanStack Query**, **Zod**, **Lucide** icons
-
-### Server
-
-- **Express 5**, **CORS**, **dotenv**
-- **rss-parser** for feed ingestion
-- **axios** for Groq HTTP
-- Groq **`llama-3.1-8b-instant`** for structured sentiment JSON
-
-### Integrations (read-only news)
-
-- Economic Times (markets, stocks, industry, commodities, economy)
-- Moneycontrol (top news, market reports)
-- NDTV Profit
-
----
-
-## Project structure
-
-```
-├── src/
-│   ├── pages/Index.tsx          # Dashboard: news, portfolio, sentiment
-│   ├── components/              # NewsCard, PortfolioStock, sentiment UI
-│   ├── components/ui/           # shadcn primitives
-│   └── App.tsx                  # Router, QueryClient, toasts
-├── backend/
-│   ├── index.js                 # Express app, CORS, route mount
-│   └── routes/
-│       ├── news.js              # RSS, cache, pagination, ticker match
-│       ├── sentiment.js         # Groq LLaMA classification
-│       ├── portfolio.js         # In-memory watchlist CRUD
-│       └── stock.js             # Symbol lookup (demo quotes)
-├── .env                         # VITE_API_URL (local)
-└── .env.production              # Production API base URL
+```text
+┌──────────────────────────────────────────────────────────┐
+│  React 18 + TypeScript + Vite + Tailwind + shadcn/ui     │
+│  TanStack Query · Recharts · next-themes · SSE Streaming │
+└────────────────────────────┬─────────────────────────────┘
+                             │ HTTPS JSON / SSE
+┌────────────────────────────▼─────────────────────────────┐
+│  Express 5 REST & SSE API (Helmet · Rate Limit · Zod)    │
+│  /api/stock · /api/news · /api/sentiment · /api/ai       │
+└──────┬─────────────────────┬─────────────────────┬───────┘
+       │                     │                     │
+       ▼                     ▼                     ▼
+ Yahoo Finance v8      8 Indian RSS Feeds     Groq LLM API
+ (Live NSE Quotes,     (ET, Moneycontrol,     (Batched JSON
+  Charts & Indices)     NDTV Profit)           + SSE Stream)
 ```
 
 ---
 
-## API
+## Tech Stack
 
-Base path is `/api`. Default local origin: `http://localhost:5000`.
-
-| Method | Path | Description |
-| --- | --- | --- |
-| `GET` | `/news?page=1` | Paginated, de-duplicated news. Response: `{ items, page, pageSize, total, hasMore }`. |
-| `GET` | `/news/for-stock/:symbol` | Articles tagged to a ticker (keyword + detected `stocks[]`). |
-| `POST` | `/sentiment` | Body `{ headlines: string[] }`. Returns `{ sentiment: [{ headline, sentiment, confidence, reason }] }`. |
-| `GET` | `/portfolio` | Current watchlist. |
-| `POST` | `/portfolio` | Add a stock object. `409` if the symbol already exists. |
-| `DELETE` | `/portfolio/:symbol` | Remove a holding. |
-| `POST` | `/stock` | Resolve a symbol into a quote object used when adding to the watchlist. |
-
-Example sentiment request:
-
-```http
-POST /api/sentiment
-Content-Type: application/json
-
-{ "headlines": ["TCS wins multi-year deal from a US bank"] }
-```
-
-Example response item:
-
-```json
-{
-  "headline": "TCS wins multi-year deal from a US bank",
-  "sentiment": "positive",
-  "confidence": 88,
-  "reason": "Large contract win is typically constructive for the stock."
-}
-```
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 18, TypeScript, Vite 5 (SWC), Tailwind CSS, shadcn/ui (Radix), TanStack Query, Recharts, `next-themes`, `date-fns`, Lucide |
+| **Backend** | Node.js 22, Express 5, Zod, Helmet, `express-rate-limit`, `rss-parser`, Axios |
+| **Market & News Data** | Yahoo Finance v8 NSE endpoints (`.NS`, `^NSEI`, `^BSESN`, `^NSEBANK`, `^INDIAVIX`), Economic Times, Moneycontrol, NDTV Profit |
+| **AI / LLM** | Groq OpenAI-compatible Chat Completions (structured JSON mode + Server-Sent Events streaming) |
+| **Testing & CI** | Vitest, React Testing Library, Supertest, GitHub Actions |
 
 ---
 
-## Getting started
+## API Reference
+
+Base URL: `/api` (local default: `http://localhost:5000/api`)
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Service uptime, active AI models, and readiness probe |
+| `GET` | `/stock/indices` | Live NIFTY 50, SENSEX, BANK NIFTY, INDIA VIX + IST NSE session status |
+| `GET` | `/stock/search?q=rel` | Fast NSE autocomplete across curated catalog + live Yahoo NSE fallback |
+| `GET` | `/stock/:symbol?range=1mo` | Live NSE quote + historical chart points (`1d`, `5d`, `1mo`, `6mo`, `1y`) |
+| `POST` | `/stock` | Resolve a single NSE ticker into a real-time quote |
+| `POST` | `/stock/quotes` | Batch-refresh quotes for up to 30 watchlist symbols |
+| `GET` | `/news?page=1&source=...&q=...` | Paginated, deduplicated Indian financial news with search & source filtering |
+| `GET` | `/news/for-stock/:symbol` | Full-corpus articles tagged to a specific NSE ticker |
+| `POST` | `/sentiment` | Batched Groq sentiment classification (Zod-validated, max 20 headlines, cached) |
+| `POST` | `/ai/brief` | SSE-streamed daily executive portfolio brief |
+| `POST` | `/ai/ask` | SSE-streamed news-grounded Q&A copilot with cited articles |
+
+---
+
+## Local Setup
 
 ### Prerequisites
+- **Node.js 20+** and npm
+- A [Groq API key](https://console.groq.com/) for AI sentiment, brief, and copilot features
 
-- **Node.js 18+** and npm
-- A [Groq](https://console.groq.com/) API key for sentiment analysis
-
-### 1. Clone
+### 1. Clone & configure environment
 
 ```bash
-git clone https://github.com/Shoaib1890/Stock-Pulse-AI.git
-cd Stock-Pulse-AI
+git clone https://github.com/Shoaib1890/alpha-stock-whisperer-india.git
+cd alpha-stock-whisperer-india
 ```
 
-### 2. Backend
+Copy the example env files and add your Groq API key:
+
+```bash
+cp .env.example .env
+cp backend/.env.example backend/.env
+```
+
+### 2. Run the Backend
 
 ```bash
 cd backend
 npm install
+npm run dev
 ```
 
-Create `backend/.env`:
+API starts at `http://localhost:5000`. Verify health at `http://localhost:5000/api/health`.
 
-```env
-PORT=5000
-GROQ_API_KEY=your_groq_api_key
-FRONTEND_URL=http://localhost:8080
-```
-
-```bash
-npm start
-```
-
-The API listens on `http://localhost:5000` by default.
-
-### 3. Frontend
+### 3. Run the Frontend
 
 From the repository root:
 
 ```bash
 npm install
-```
-
-Root `.env` (already typical for local work):
-
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-Vite’s default port in this project is **8080**. Start the client:
-
-```bash
 npm run dev
 ```
 
-Open `http://localhost:8080`. Confirm the navbar shows **Live**. Add tickers such as `RELIANCE`, `TCS`, `INFY`, `HDFCBANK`, or `SBIN`, then open **Portfolio News** and **AI Sentiment**.
-
-### Scripts
-
-| Command | Where | Purpose |
-| --- | --- | --- |
-| `npm run dev` | root | Vite development server |
-| `npm run build` | root | Production frontend bundle |
-| `npm run preview` | root | Preview the production build |
-| `npm run lint` | root | ESLint |
-| `npm start` | `backend/` | Start Express |
-
-### Deployment
-
-The production UI is hosted on **Vercel**: [stockpulsefinal.vercel.app](https://stockpulsefinal.vercel.app/).  
-The API is configured via `VITE_API_URL` in `.env.production` (hosted on Render). Set `FRONTEND_URL` on the backend to `https://stockpulsefinal.vercel.app` so CORS matches the live origin.
+Open `http://localhost:8080`.
 
 ---
 
-## Design notes (engineering)
+## Scripts & Testing
 
-- **Feed isolation.** One publisher timing out does not empty the dashboard; failed feeds log a warning and contribute an empty array.
-- **Cache vs freshness.** A 5-minute TTL balances load on RSS hosts with reasonably current headlines.
-- **Matching quality.** Keywords are sorted longest-first so `"hdfc bank"` wins over a shorter token where both could apply.
-- **LLM contract.** The system prompt requires a single JSON object (`sentiment`, `confidence`, `reason`). The server extracts the first JSON object from the completion, then normalizes labels to lowercase.
-- **Client aggregation.** Overall portfolio mood is the sign of a simple score (`+1` / `0` / `-1` per headline), with confidence averaged across analyzed items.
-- **CORS.** Production should set `FRONTEND_URL` to the deployed origin rather than relying on `*`.
-
----
-
-## Current limitations
-
-These are intentional or known gaps, documented so the README stays honest for recruiters and collaborators:
-
-- **Quote data is simulated** in `backend/routes/stock.js` (randomized price / change). News and sentiment are the production-quality path; live NSE/BSE quotes would plug in behind the same `POST /api/stock` contract.
-- **Watchlist is in-memory.** Restarting the backend clears holdings. Persistence would be a small store (SQLite, Redis, or a hosted DB).
-- **Sentiment is headline-level**, not a forecast of returns. Confidence is model-reported, not a calibrated probability.
-- **Keyword tagging** can miss unnamed companies or produce false positives on very common tokens; the map is curated for major Indian names.
-- An unused Next-style handler exists under `src/pages/api/`; the live sentiment path is **Express + Groq**.
-
----
-
-## Roadmap
-
-- Replace mock quotes with a market-data provider (NSE/BSE or a delayed API).
-- Persist portfolios per user (auth + database).
-- Persist or overlay per-article sentiment on news cards after analysis.
-- Optional scheduled refresh of RSS instead of on-demand cache fill.
-- Tests for ticker matching, de-duplication, and sentiment JSON parsing.
+| Command | Directory | Purpose |
+| :--- | :--- | :--- |
+| `npm run dev` | root | Start Vite dev server (port 8080) |
+| `npm run typecheck` | root | TypeScript strict check (`tsc --noEmit`) |
+| `npm run lint` | root | Run ESLint |
+| `npm test` | root | Run Vitest + React Testing Library unit tests |
+| `npm run build` | root | Production frontend build |
+| `npm run dev` | `backend/` | Start Express with Node `--watch` |
+| `npm test` | `backend/` | Run Vitest + Supertest API & unit tests |
 
 ---
 
 ## Disclaimer
 
-StockPulse India is an **educational and portfolio project**. News is sourced from third-party RSS feeds and may be delayed, incomplete, or incorrectly tagged. AI sentiment is an automated classification of text, not a recommendation to buy or sell any security.
-
----
-
-## License
-
-ISC (see `backend/package.json`). Frontend scaffolding follows the original project license unless otherwise noted.
-
----
+StockPulse India is an educational and market-intelligence application. Market quotes and news are sourced from public third-party feeds and may be delayed. AI summaries, sentiment labels, and copilot answers are automated text analyses and do not constitute financial or investment advice.
 
 ## Author
 
