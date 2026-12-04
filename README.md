@@ -2,7 +2,7 @@
 
 > **Real-time Indian Equity Intelligence & AI Copilot** — live NSE quotes, interactive 1D–1Y charts, multi-source financial news aggregation, structured AI headline sentiment, and a news-grounded streaming market copilot.
 
-![CI](https://github.com/Shoaib1890/alpha-stock-whisperer-india/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Shoaib1890/Stock-Pulse-AI/actions/workflows/ci.yml/badge.svg)
 ![React](https://img.shields.io/badge/React-18-2563eb?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-0f172a?logo=express&logoColor=white)
@@ -90,8 +90,8 @@ Base URL: `/api` (local default: `http://localhost:5000/api`)
 ### 1. Clone & configure environment
 
 ```bash
-git clone https://github.com/Shoaib1890/alpha-stock-whisperer-india.git
-cd alpha-stock-whisperer-india
+git clone https://github.com/Shoaib1890/Stock-Pulse-AI.git
+cd Stock-Pulse-AI
 ```
 
 Copy the example env files and add your Groq API key:
