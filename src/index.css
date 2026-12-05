@@ -15,24 +15,24 @@
     --popover: 0 0% 100%;
     --popover-foreground: 220 20% 10%;
 
-    --primary: 160 84% 39%;
+    --primary: 201 96% 39%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 16% 95%;
+    --secondary: 204 24% 94%;
     --secondary-foreground: 220 20% 12%;
 
-    --muted: 210 16% 95%;
-    --muted-foreground: 215 12% 46%;
+    --muted: 204 24% 94%;
+    --muted-foreground: 215 14% 46%;
 
-    --accent: 156 72% 95%;
-    --accent-foreground: 161 84% 26%;
+    --accent: 204 100% 96%;
+    --accent-foreground: 201 96% 32%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 214 18% 90%;
-    --input: 214 18% 88%;
-    --ring: 160 84% 39%;
+    --border: 204 24% 89%;
+    --input: 204 22% 87%;
+    --ring: 201 96% 39%;
 
     --radius: 0.625rem;
 
@@ -56,24 +56,24 @@
     --popover: 210 15% 9%;
     --popover-foreground: 210 15% 96%;
 
-    --primary: 158 76% 46%;
-    --primary-foreground: 210 18% 5%;
+    --primary: 199 89% 54%;
+    --primary-foreground: 210 22% 6%;
 
-    --secondary: 210 12% 14%;
+    --secondary: 210 14% 14%;
     --secondary-foreground: 210 15% 94%;
 
-    --muted: 210 12% 14%;
-    --muted-foreground: 215 10% 58%;
+    --muted: 210 14% 14%;
+    --muted-foreground: 215 12% 58%;
 
-    --accent: 160 40% 13%;
-    --accent-foreground: 158 76% 60%;
+    --accent: 201 45% 15%;
+    --accent-foreground: 199 89% 68%;
 
     --destructive: 0 63% 42%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 210 12% 16%;
-    --input: 210 12% 18%;
-    --ring: 158 76% 46%;
+    --border: 210 14% 16%;
+    --input: 210 14% 18%;
+    --ring: 199 89% 54%;
 
     --sidebar-background: 210 18% 7%;
     --sidebar-foreground: 210 15% 94%;
@@ -104,21 +104,21 @@
   scrollbar-width: none;
 }
 
-/* Soft fading ice-blue / cool mist canvas for Light mode & subtle obsidian glow for Dark mode */
+/* Unified Ocean Sky atmospheric fade for Light mode & obsidian-sky depth for Dark mode */
 .bg-fintech-canvas {
-  background-color: #eef5fc;
+  background-color: #edf5fd;
   background-image:
-    radial-gradient(ellipse 85% 50% at 15% -5%, rgba(125, 211, 252, 0.42), transparent 60%),
-    radial-gradient(ellipse 70% 45% at 88% 0%, rgba(110, 231, 183, 0.24), transparent 55%),
-    linear-gradient(180deg, #e0f0fe 0%, #eef6fd 35%, #f5f9fc 72%, #f8fafc 100%);
+    radial-gradient(ellipse 85% 50% at 12% -5%, rgba(56, 189, 248, 0.36), transparent 60%),
+    radial-gradient(ellipse 70% 45% at 88% 0%, rgba(125, 211, 252, 0.30), transparent 55%),
+    linear-gradient(180deg, #dbeefe 0%, #edf6fe 34%, #f5f9fd 70%, #f8fafc 100%);
   background-attachment: fixed;
 }
 
 .dark .bg-fintech-canvas {
-  background-color: #090c10;
+  background-color: #090d12;
   background-image:
-    radial-gradient(ellipse 80% 45% at 18% -5%, rgba(14, 165, 233, 0.14), transparent 60%),
-    radial-gradient(ellipse 65% 40% at 85% 0%, rgba(16, 185, 129, 0.12), transparent 55%),
-    linear-gradient(180deg, #0b1118 0%, #090c10 45%, #070a0d 100%);
+    radial-gradient(ellipse 80% 45% at 15% -5%, rgba(14, 165, 233, 0.16), transparent 60%),
+    radial-gradient(ellipse 65% 40% at 85% 0%, rgba(6, 182, 212, 0.11), transparent 55%),
+    linear-gradient(180deg, #0b121b 0%, #090d12 45%, #070a0e 100%);
   background-attachment: fixed;
 }

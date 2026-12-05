@@ -6,16 +6,16 @@ interface SectorSlice {
   percent: number;
 }
 
-// Fresh modern fintech palette: Emerald, Teal, Obsidian, Cyan, Mint, Cool Slate
+// Cohesive Ocean Sky + Ink + Cyan fintech donut palette
 const COLORS = [
-  "#059669",
-  "#0d9488",
-  "#171717",
   "#0284c7",
-  "#10b981",
+  "#0f172a",
+  "#0891b2",
+  "#38bdf8",
+  "#0d9488",
   "#64748b",
-  "#14b8a6",
-  "#404040",
+  "#0369a1",
+  "#475569",
 ];
 
 export function PortfolioAllocationChart({ data }: { data: SectorSlice[] }) {

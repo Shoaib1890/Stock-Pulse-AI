@@ -287,7 +287,7 @@ const Index = () => {
           <div className="flex items-center justify-between h-16 gap-3">
             <div className="flex items-center gap-6">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-600 to-emerald-500 flex items-center justify-center shadow-sm">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-600 to-cyan-500 flex items-center justify-center shadow-sm">
                   <BarChart3 className="h-4 w-4 text-white" />
                 </div>
                 <span className="font-extrabold text-neutral-950 dark:text-white text-base tracking-tight">
@@ -295,7 +295,7 @@ const Index = () => {
                 </span>
                 <Badge
                   variant="outline"
-                  className="text-[10px] font-mono border-sky-200 dark:border-emerald-800 text-sky-700 dark:text-emerald-300 bg-sky-50 dark:bg-emerald-950/60 font-semibold"
+                  className="text-[10px] font-mono border-sky-200 dark:border-sky-800 text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 font-semibold"
                 >
                   INDIA
                 </Badge>
@@ -331,7 +331,7 @@ const Index = () => {
                 variant="ghost"
                 size="sm"
                 onClick={() => setTourOpen(true)}
-                className="h-8 text-xs text-neutral-600 dark:text-neutral-300 hover:text-emerald-700 dark:hover:text-emerald-400"
+                className="h-8 text-xs text-neutral-600 dark:text-neutral-300 hover:text-sky-700 dark:hover:text-sky-400"
                 title="Take a 15-second guided tour"
               >
                 <Compass className="h-3.5 w-3.5 sm:mr-1.5" />
@@ -342,9 +342,9 @@ const Index = () => {
                 variant="outline"
                 size="sm"
                 onClick={() => setCopilotOpen(true)}
-                className="h-8 text-xs border-sky-200 dark:border-emerald-800/80 bg-white/90 dark:bg-emerald-950/40 text-neutral-800 dark:text-emerald-300 hover:bg-sky-50 dark:hover:bg-emerald-950/80 font-semibold"
+                className="h-8 text-xs border-sky-200 dark:border-sky-800/80 bg-white/90 dark:bg-sky-950/40 text-neutral-800 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/80 font-semibold"
               >
-                <Sparkles className="h-3.5 w-3.5 sm:mr-1.5 text-emerald-600 dark:text-emerald-400" />
+                <Sparkles className="h-3.5 w-3.5 sm:mr-1.5 text-sky-600 dark:text-sky-400" />
                 <span className="hidden sm:inline">Ask AI</span>
               </Button>
 
@@ -440,7 +440,7 @@ const Index = () => {
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <BriefcaseBusiness className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <BriefcaseBusiness className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                 <span className="font-semibold text-neutral-900 dark:text-neutral-100 text-sm">
                   Portfolio Overview
                 </span>
@@ -601,7 +601,7 @@ const Index = () => {
                         variant="outline"
                         disabled={portfolioNewsItems.length === 0}
                         onClick={() => setSentimentEnabled(true)}
-                        className="h-7 text-xs border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50"
+                        className="h-7 text-xs border-sky-300 dark:border-sky-800 text-sky-700 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/50"
                       >
                         <Brain className="h-3.5 w-3.5 mr-1.5" />
                         Analyze Portfolio Mood
@@ -644,7 +644,7 @@ const Index = () => {
           <TabsList className="bg-white/85 dark:bg-[#11161C] backdrop-blur-sm border border-sky-200/70 dark:border-neutral-800 rounded-xl p-1 h-auto gap-1 flex-wrap shadow-sm">
             <TabsTrigger
               value="all-news"
-              className="rounded-lg text-sm data-[state=active]:bg-emerald-600 dark:data-[state=active]:bg-emerald-500 data-[state=active]:text-white dark:data-[state=active]:text-neutral-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
+              className="rounded-lg text-sm data-[state=active]:bg-sky-600 dark:data-[state=active]:bg-sky-500 data-[state=active]:text-white dark:data-[state=active]:text-neutral-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
             >
               <Newspaper className="h-3.5 w-3.5 mr-1.5" />
               Market News
@@ -657,7 +657,7 @@ const Index = () => {
 
             <TabsTrigger
               value="portfolio-news"
-              className="rounded-lg text-sm data-[state=active]:bg-emerald-600 dark:data-[state=active]:bg-emerald-500 data-[state=active]:text-white dark:data-[state=active]:text-neutral-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
+              className="rounded-lg text-sm data-[state=active]:bg-sky-600 dark:data-[state=active]:bg-sky-500 data-[state=active]:text-white dark:data-[state=active]:text-neutral-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
             >
               <Newspaper className="h-3.5 w-3.5 mr-1.5" />
               Portfolio News
@@ -670,7 +670,7 @@ const Index = () => {
 
             <TabsTrigger
               value="portfolio"
-              className="rounded-lg text-sm data-[state=active]:bg-emerald-600 dark:data-[state=active]:bg-emerald-500 data-[state=active]:text-white dark:data-[state=active]:text-neutral-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
+              className="rounded-lg text-sm data-[state=active]:bg-sky-600 dark:data-[state=active]:bg-sky-500 data-[state=active]:text-white dark:data-[state=active]:text-neutral-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
             >
               <BriefcaseBusiness className="h-3.5 w-3.5 mr-1.5" />
               My Portfolio
@@ -683,7 +683,7 @@ const Index = () => {
 
             <TabsTrigger
               value="ai-sentiment"
-              className="rounded-lg text-sm data-[state=active]:bg-emerald-600 dark:data-[state=active]:bg-emerald-500 data-[state=active]:text-white dark:data-[state=active]:text-neutral-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
+              className="rounded-lg text-sm data-[state=active]:bg-sky-600 dark:data-[state=active]:bg-sky-500 data-[state=active]:text-white dark:data-[state=active]:text-neutral-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
             >
               <Brain className="h-3.5 w-3.5 mr-1.5" />
               AI Sentiment
@@ -739,8 +739,8 @@ const Index = () => {
                     onClick={() => setSourceFilter(src)}
                     className={`text-xs px-2.5 py-1 rounded-full border font-medium transition-colors ${
                       sourceFilter === src
-                        ? "bg-neutral-900 dark:bg-emerald-500 text-white dark:text-neutral-950 border-neutral-900 dark:border-emerald-500"
-                        : "bg-white dark:bg-[#11161C] text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-800 hover:border-emerald-500"
+                        ? "bg-neutral-900 dark:bg-sky-500 text-white dark:text-neutral-950 border-neutral-900 dark:border-sky-500"
+                        : "bg-white dark:bg-[#11161C] text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-800 hover:border-sky-500"
                     }`}
                   >
                     {src === "all" ? "All Sources" : src}
@@ -807,7 +807,7 @@ const Index = () => {
                     <Button
                       variant="outline"
                       onClick={() => marketNewsQuery.fetchNextPage()}
-                      className="border-neutral-300 dark:border-neutral-700 hover:border-emerald-500"
+                      className="border-neutral-300 dark:border-neutral-700 hover:border-sky-500"
                     >
                       <ChevronDown className="h-4 w-4 mr-1.5" />
                       Load more ({Math.max(0, newsTotal - allNews.length)}{" "}
@@ -891,7 +891,7 @@ const Index = () => {
                   size="sm"
                   variant="ghost"
                   onClick={portfolio.resetStarter}
-                  className="h-8 text-xs text-neutral-500 hover:text-emerald-600"
+                  className="h-8 text-xs text-neutral-500 hover:text-sky-600"
                 >
                   <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
                   Reset Demo

@@ -23,7 +23,7 @@ function renderFormattedLine(line: string, key: number) {
       return (
         <strong
           key={idx}
-          className="font-semibold text-neutral-900 dark:text-emerald-300"
+          className="font-semibold text-neutral-900 dark:text-sky-300"
         >
           {part.slice(2, -2)}
         </strong>
@@ -108,10 +108,10 @@ export function AiBriefCard({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-gradient-to-br from-white/95 via-sky-50/50 to-emerald-50/50 dark:from-[#11161C] dark:via-[#11161C] dark:to-emerald-950/25 backdrop-blur-sm p-5 shadow-sm">
+    <div className="relative overflow-hidden rounded-2xl border border-sky-200/80 dark:border-sky-900/60 bg-gradient-to-br from-white/95 via-sky-50/60 to-cyan-50/40 dark:from-[#11161C] dark:via-[#11161C] dark:to-sky-950/30 backdrop-blur-sm p-5 shadow-sm">
       <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-sm">
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-600 to-cyan-500 flex items-center justify-center shadow-sm">
             <Sparkles className="h-3.5 w-3.5 text-white" />
           </div>
           <div>
@@ -121,7 +121,7 @@ export function AiBriefCard({
               </h2>
               <Badge
                 variant="outline"
-                className="text-[10px] font-mono px-1.5 py-0 h-4 border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60"
+                className="text-[10px] font-mono px-1.5 py-0 h-4 border-sky-300 dark:border-sky-800 text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60"
               >
                 Live Stream
               </Badge>
@@ -140,9 +140,9 @@ export function AiBriefCard({
             variant="outline"
             size="sm"
             onClick={onOpenCopilot}
-            className="h-8 text-xs border-neutral-200 dark:border-neutral-700 hover:bg-emerald-50 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200"
+            className="h-8 text-xs border-sky-200 dark:border-neutral-700 hover:bg-sky-50 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200"
           >
-            <Sparkles className="h-3.5 w-3.5 mr-1.5 text-emerald-600 dark:text-emerald-400" />
+            <Sparkles className="h-3.5 w-3.5 mr-1.5 text-sky-600 dark:text-sky-400" />
             Ask Copilot
           </Button>
           {streaming ? (
@@ -160,7 +160,7 @@ export function AiBriefCard({
               size="sm"
               onClick={generate}
               disabled={headlines.length === 0}
-              className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white dark:text-neutral-950 font-semibold"
+              className="h-8 text-xs bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-400 text-white dark:text-neutral-950 font-semibold"
             >
               <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
               {content ? "Regenerate" : "Generate Brief"}
@@ -176,7 +176,7 @@ export function AiBriefCard({
       )}
 
       {!content && !streaming && !error && (
-        <div className="rounded-xl border border-dashed border-emerald-300/80 dark:border-emerald-900/60 bg-white/80 dark:bg-[#0B0E11]/60 px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-xl border border-dashed border-sky-300/80 dark:border-sky-900/60 bg-white/80 dark:bg-[#0B0E11]/60 px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
             Synthesize today&apos;s top catalysts, sector movers, and key risks across{" "}
             <strong className="text-neutral-900 dark:text-neutral-100">
@@ -188,7 +188,7 @@ export function AiBriefCard({
             type="button"
             onClick={generate}
             disabled={headlines.length === 0}
-            className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline shrink-0 text-left sm:text-right disabled:opacity-50"
+            className="text-xs font-semibold text-sky-700 dark:text-sky-400 hover:underline shrink-0 text-left sm:text-right disabled:opacity-50"
           >
             Stream live brief →
           </button>
@@ -201,12 +201,12 @@ export function AiBriefCard({
             <div className="space-y-1.5">
               {content.split("\n").map((line, idx) => renderFormattedLine(line, idx))}
               {streaming && (
-                <span className="inline-block w-2 h-4 bg-emerald-500 animate-pulse align-middle ml-1 rounded-sm" />
+                <span className="inline-block w-2 h-4 bg-sky-500 animate-pulse align-middle ml-1 rounded-sm" />
               )}
             </div>
           ) : (
             <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-              <RefreshCw className="h-3.5 w-3.5 animate-spin text-emerald-600" />
+              <RefreshCw className="h-3.5 w-3.5 animate-spin text-sky-600" />
               Synthesizing market headlines…
             </div>
           )}

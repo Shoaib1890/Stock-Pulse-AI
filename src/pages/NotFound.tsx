@@ -22,7 +22,7 @@ const NotFound = () => {
         </p>
         <a
           href="/"
-          className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+          className="text-sm font-semibold text-sky-600 dark:text-sky-400 hover:underline"
         >
           Return to StockPulse
         </a>

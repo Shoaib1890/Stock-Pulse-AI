@@ -51,7 +51,7 @@ const PortfolioStock = ({
       role="button"
       tabIndex={0}
       onKeyDown={(e) => e.key === "Enter" && onSelect()}
-      className="group relative bg-white/90 dark:bg-[#11161C]/95 backdrop-blur-sm rounded-xl border border-sky-200/60 dark:border-neutral-800 p-4 hover:shadow-md hover:border-emerald-400 dark:hover:border-emerald-500/60 transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-[0_1px_3px_rgba(14,116,144,0.04)]"
+      className="group relative bg-white/90 dark:bg-[#11161C]/95 backdrop-blur-sm rounded-xl border border-sky-200/60 dark:border-neutral-800 p-4 hover:shadow-md hover:border-sky-400 dark:hover:border-sky-500/60 transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-[0_1px_3px_rgba(14,116,144,0.04)]"
     >
       {/* Top-right action buttons */}
       <div
@@ -72,7 +72,7 @@ const PortfolioStock = ({
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 w-7 p-0 text-neutral-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-600 rounded-lg"
+              className="h-7 w-7 p-0 text-neutral-400 hover:bg-sky-50 dark:hover:bg-sky-950/60 hover:text-sky-600 rounded-lg"
               aria-label={`Edit ${stock.symbol} position`}
             >
               <Pencil className="h-3.5 w-3.5" />
@@ -111,7 +111,7 @@ const PortfolioStock = ({
               <Button
                 size="sm"
                 onClick={saveEdit}
-                className="w-full h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+                className="w-full h-8 text-xs bg-sky-600 hover:bg-sky-700 text-white font-semibold"
               >
                 Save Position
               </Button>
@@ -133,7 +133,7 @@ const PortfolioStock = ({
       {/* Header */}
       <div className="mb-3 pr-14">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shrink-0 shadow-sm">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-600 to-cyan-600 flex items-center justify-center shrink-0 shadow-sm">
             <span className="text-white text-xs font-bold font-mono">
               {stock.symbol.slice(0, 2)}
             </span>

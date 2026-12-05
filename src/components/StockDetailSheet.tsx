@@ -102,7 +102,7 @@ export function StockDetailSheet({
                   {symbol}
                 </SheetTitle>
                 {quote?.sector && (
-                  <Badge variant="outline" className="text-xs border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/50">
+                  <Badge variant="outline" className="text-xs border-sky-200 dark:border-sky-900 text-sky-700 dark:text-sky-300 bg-sky-50/70 dark:bg-sky-950/50">
                     {quote.sector}
                   </Badge>
                 )}
@@ -120,8 +120,8 @@ export function StockDetailSheet({
                 }
                 className={
                   isTracked
-                    ? "border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400"
-                    : "bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+                    ? "border-sky-300 dark:border-sky-800 text-sky-700 dark:text-sky-400"
+                    : "bg-sky-600 hover:bg-sky-700 text-white font-semibold"
                 }
               >
                 {isTracked ? (
@@ -191,7 +191,7 @@ export function StockDetailSheet({
                       onClick={() => setRange(r.id)}
                       className={`px-2.5 py-1 rounded-md text-xs font-mono font-semibold transition-colors ${
                         range === r.id
-                          ? "bg-emerald-600 dark:bg-emerald-500 text-white dark:text-neutral-950 shadow-sm"
+                          ? "bg-sky-600 dark:bg-sky-500 text-white dark:text-neutral-950 shadow-sm"
                           : "text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-200"
                       }`}
                     >
@@ -295,7 +295,7 @@ export function StockDetailSheet({
                   </div>
                   <div className="relative h-2 bg-neutral-200 dark:bg-neutral-800 rounded-full">
                     <div
-                      className="absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white dark:border-[#090C10] shadow"
+                      className="absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-sky-600 dark:bg-sky-400 border-2 border-white dark:border-[#090C10] shadow"
                       style={{ left: `calc(${w52Pct}% - 7px)` }}
                     />
                   </div>
@@ -307,7 +307,7 @@ export function StockDetailSheet({
           {/* Related News */}
           <div className="space-y-3 pt-2 border-t border-neutral-100 dark:border-neutral-800">
             <div className="flex items-center gap-2">
-              <Newspaper className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <Newspaper className="h-4 w-4 text-sky-600 dark:text-sky-400" />
               <h3 className="font-semibold text-sm text-neutral-900 dark:text-neutral-100">
                 Latest {symbol} Headlines
               </h3>
@@ -329,10 +329,10 @@ export function StockDetailSheet({
                     href={item.url || "#"}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 hover:border-emerald-400 dark:hover:border-emerald-500/70 transition-colors group"
+                    className="block rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 hover:border-sky-400 dark:hover:border-sky-500/70 transition-colors group"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-xs font-semibold text-neutral-800 dark:text-neutral-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 line-clamp-2">
+                      <p className="text-xs font-semibold text-neutral-800 dark:text-neutral-100 group-hover:text-sky-700 dark:group-hover:text-sky-400 line-clamp-2">
                         {item.title}
                       </p>
                       <ExternalLink className="h-3.5 w-3.5 text-neutral-400 shrink-0 mt-0.5" />

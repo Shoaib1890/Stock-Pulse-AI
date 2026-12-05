@@ -64,8 +64,8 @@ const SentimentBreakdown = ({
             onClick={() => setFilter(pill.id)}
             className={`text-xs px-3 py-1 rounded-full border font-medium transition-colors ${
               filter === pill.id
-                ? "bg-emerald-600 dark:bg-emerald-500 text-white dark:text-neutral-950 border-emerald-600 dark:border-emerald-500"
-                : "bg-white dark:bg-[#11161C] text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:border-emerald-500"
+                ? "bg-sky-600 dark:bg-sky-500 text-white dark:text-neutral-950 border-sky-600 dark:border-sky-500"
+                : "bg-white dark:bg-[#11161C] text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:border-sky-500"
             }`}
           >
             {pill.label} ({counts[pill.id]})

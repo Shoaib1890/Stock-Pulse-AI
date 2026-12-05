@@ -68,7 +68,7 @@ const NewsCard = ({
   isAnalyzing = false,
 }: NewsCardProps) => {
   const scored = news.sentiment ? sentimentConfig[news.sentiment] : null;
-  const borderClass = scored ? scored.border : "border-l-emerald-500/40 dark:border-l-emerald-500/50";
+  const borderClass = scored ? scored.border : "border-l-sky-400/70 dark:border-l-sky-500/60";
   const hasLink = Boolean(news.url);
 
   const handleOpen = () => {
@@ -94,7 +94,7 @@ const NewsCard = ({
           <h3
             className={`font-semibold text-neutral-900 dark:text-neutral-100 text-sm leading-snug line-clamp-2 flex-1 ${
               hasLink
-                ? "group-hover:text-emerald-700 dark:group-hover:text-emerald-400"
+                ? "group-hover:text-sky-700 dark:group-hover:text-sky-400"
                 : ""
             } transition-colors`}
           >
@@ -102,7 +102,7 @@ const NewsCard = ({
           </h3>
           {hasLink && (
             <ExternalLink
-              className="h-3.5 w-3.5 text-neutral-300 dark:text-neutral-600 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 shrink-0 mt-0.5 transition-colors"
+              className="h-3.5 w-3.5 text-neutral-300 dark:text-neutral-600 group-hover:text-sky-600 dark:group-hover:text-sky-400 shrink-0 mt-0.5 transition-colors"
               aria-hidden="true"
             />
           )}
@@ -117,8 +117,8 @@ const NewsCard = ({
 
         {/* AI rationale snippet when analyzed */}
         {news.sentimentReason && (
-          <p className="text-[11px] text-neutral-700 dark:text-neutral-300 bg-emerald-50/60 dark:bg-neutral-800/80 rounded-lg px-2.5 py-1.5 mb-3 border border-emerald-200/60 dark:border-neutral-700/70">
-            <span className="font-semibold text-emerald-700 dark:text-emerald-400 mr-1">
+          <p className="text-[11px] text-neutral-700 dark:text-neutral-300 bg-sky-50/70 dark:bg-neutral-800/80 rounded-lg px-2.5 py-1.5 mb-3 border border-sky-200/70 dark:border-neutral-700/70">
+            <span className="font-semibold text-sky-700 dark:text-sky-400 mr-1">
               AI:
             </span>
             {news.sentimentReason}
@@ -150,7 +150,7 @@ const NewsCard = ({
                   key={stock}
                   variant="outline"
                   onClick={() => onSelectStock?.(stock)}
-                  className="text-[11px] px-1.5 py-0 h-5 font-mono text-neutral-700 dark:text-neutral-200 border-neutral-300 dark:border-neutral-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:border-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 cursor-pointer transition-colors"
+                  className="text-[11px] px-1.5 py-0 h-5 font-mono text-neutral-700 dark:text-neutral-200 border-neutral-300 dark:border-neutral-700 hover:bg-sky-50 dark:hover:bg-sky-950/60 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300 cursor-pointer transition-colors"
                 >
                   {stock}
                 </Badge>
@@ -182,7 +182,7 @@ const NewsCard = ({
                 type="button"
                 disabled={isAnalyzing}
                 onClick={() => onAnalyzeHeadline(news.title)}
-                className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full border border-neutral-200 dark:border-neutral-700 text-neutral-500 dark:text-neutral-400 hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full border border-neutral-200 dark:border-neutral-700 text-neutral-500 dark:text-neutral-400 hover:border-sky-500 hover:text-sky-700 dark:hover:text-sky-400 transition-colors disabled:opacity-50"
               >
                 <Sparkles className={`h-2.5 w-2.5 ${isAnalyzing ? "animate-spin" : ""}`} />
                 {isAnalyzing ? "Scoring…" : "Score AI"}

@@ -45,7 +45,7 @@ export class ErrorBoundary extends React.Component<
             </div>
             <Button
               onClick={() => window.location.reload()}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="bg-sky-600 hover:bg-sky-700 text-white"
             >
               <RefreshCw className="h-4 w-4 mr-2" />
               Reload Dashboard

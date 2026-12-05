@@ -50,7 +50,7 @@ export function StockSearchCombobox({
       <div>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <Plus className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <Plus className="h-4 w-4 text-sky-600 dark:text-sky-400" />
             <span className="font-semibold text-neutral-900 dark:text-neutral-100 text-sm">
               Track NSE Stock
             </span>
@@ -78,7 +78,7 @@ export function StockSearchCombobox({
                     setOpen(false);
                   }
                 }}
-                className="pl-8 text-sm border-neutral-200 dark:border-neutral-700 bg-[#F7F9FA] dark:bg-[#0B0E11] focus:border-emerald-500"
+                className="pl-8 text-sm border-neutral-200 dark:border-neutral-700 bg-[#F7F9FA] dark:bg-[#0B0E11] focus:border-sky-500"
                 disabled={Boolean(addingSymbol)}
                 aria-label="Search NSE stock symbol or name"
               />
@@ -139,7 +139,7 @@ export function StockSearchCombobox({
                           Added
                         </span>
                       ) : (
-                        <Plus className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <Plus className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
                       )}
                     </button>
                   );
@@ -156,7 +156,7 @@ export function StockSearchCombobox({
               }
             }}
             disabled={Boolean(addingSymbol) || !query.trim()}
-            className="w-full bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white dark:text-neutral-950 font-semibold"
+            className="w-full bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-400 text-white dark:text-neutral-950 font-semibold"
           >
             {addingSymbol ? (
               <RefreshCw className="h-4 w-4 animate-spin mr-2" />
@@ -182,8 +182,8 @@ export function StockSearchCombobox({
                 onClick={() => onAddStock(sym, 1)}
                 className={`inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md font-mono transition-colors ${
                   added
-                    ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 cursor-default"
-                    : "bg-neutral-100 dark:bg-neutral-800/80 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-700 dark:hover:text-emerald-300 text-neutral-700 dark:text-neutral-300"
+                    ? "bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 cursor-default"
+                    : "bg-neutral-100 dark:bg-neutral-800/80 hover:bg-sky-50 dark:hover:bg-sky-950/60 hover:text-sky-700 dark:hover:text-sky-300 text-neutral-700 dark:text-neutral-300"
                 }`}
               >
                 {isAddingThis ? (

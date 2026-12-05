@@ -125,7 +125,7 @@ export function QuickTour({ open, onClose, steps }: QuickTourProps) {
       {/* Highlight spotlight ring */}
       {rect && (
         <div
-          className="fixed pointer-events-none rounded-2xl ring-2 ring-emerald-400 shadow-[0_0_0_9999px_rgba(9,12,16,0.45)] transition-all duration-300"
+          className="fixed pointer-events-none rounded-2xl ring-2 ring-sky-400 shadow-[0_0_0_9999px_rgba(9,12,16,0.45)] transition-all duration-300"
           style={{
             top: Math.max(0, rect.top - pad),
             left: Math.max(0, rect.left - pad),
@@ -145,7 +145,7 @@ export function QuickTour({ open, onClose, steps }: QuickTourProps) {
         }}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 rounded-full">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 px-2.5 py-0.5 rounded-full">
             <Compass className="h-3 w-3" />
             {step.badge} · {stepIdx + 1}/{steps.length}
           </span>
@@ -176,7 +176,7 @@ export function QuickTour({ open, onClose, steps }: QuickTourProps) {
               onClose();
               step.onAction?.();
             }}
-            className="w-full h-8 text-xs border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/60"
+            className="w-full h-8 text-xs border-sky-200 dark:border-sky-800 text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/60"
           >
             <Sparkles className="h-3.5 w-3.5 mr-1.5" />
             {step.actionLabel}
@@ -194,7 +194,7 @@ export function QuickTour({ open, onClose, steps }: QuickTourProps) {
                 aria-label={`Go to step ${i + 1}`}
                 className={`h-1.5 rounded-full transition-all ${
                   i === stepIdx
-                    ? "w-5 bg-emerald-600 dark:bg-emerald-400"
+                    ? "w-5 bg-sky-600 dark:bg-sky-400"
                     : "w-1.5 bg-neutral-300 dark:bg-neutral-700 hover:bg-neutral-400"
                 }`}
               />
@@ -229,7 +229,7 @@ export function QuickTour({ open, onClose, steps }: QuickTourProps) {
                 if (isLast) onClose();
                 else setStepIdx((s) => s + 1);
               }}
-              className="h-8 px-3 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+              className="h-8 px-3 text-xs bg-sky-600 hover:bg-sky-700 text-white font-semibold"
             >
               {isLast ? "Done" : "Next"}
               {!isLast && <ArrowRight className="h-3.5 w-3.5 ml-1" />}

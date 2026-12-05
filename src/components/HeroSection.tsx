@@ -58,7 +58,7 @@ export function HeroSection({
 
             <h1 className="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-neutral-950 dark:text-white leading-[1.08]">
               Indian market intelligence,{" "}
-              <span className="bg-gradient-to-r from-sky-600 via-teal-600 to-emerald-600 dark:from-sky-400 dark:via-teal-400 dark:to-emerald-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-sky-600 via-cyan-600 to-sky-500 dark:from-sky-400 dark:via-cyan-300 dark:to-sky-400 bg-clip-text text-transparent">
                 powered by real-time AI.
               </span>
             </h1>
@@ -73,7 +73,7 @@ export function HeroSection({
               <Button
                 size="lg"
                 onClick={onExploreWorkspace}
-                className="h-11 px-6 rounded-xl bg-neutral-950 hover:bg-neutral-800 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-neutral-950 font-semibold shadow-sm"
+                className="h-11 px-6 rounded-xl bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-400 text-white dark:text-neutral-950 font-semibold shadow-sm"
               >
                 Explore Live Markets
                 <ArrowRight className="h-4 w-4 ml-2" />
@@ -85,7 +85,7 @@ export function HeroSection({
                 onClick={onOpenCopilot}
                 className="h-11 px-5 rounded-xl bg-white/85 dark:bg-[#11161C]/90 border-sky-200 dark:border-neutral-700 hover:bg-white dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-100 font-semibold backdrop-blur-sm"
               >
-                <Sparkles className="h-4 w-4 mr-2 text-emerald-600 dark:text-emerald-400" />
+                <Sparkles className="h-4 w-4 mr-2 text-sky-600 dark:text-sky-400" />
                 Ask AI Copilot
               </Button>
 
@@ -93,7 +93,7 @@ export function HeroSection({
                 size="lg"
                 variant="ghost"
                 onClick={onStartTour}
-                className="h-11 px-4 rounded-xl text-neutral-600 dark:text-neutral-300 hover:text-emerald-700 dark:hover:text-emerald-400 font-medium"
+                className="h-11 px-4 rounded-xl text-neutral-600 dark:text-neutral-300 hover:text-sky-700 dark:hover:text-sky-400 font-medium"
               >
                 <Compass className="h-4 w-4 mr-1.5" />
                 15s Tour
@@ -216,8 +216,8 @@ export function HeroSection({
                 className="w-full text-left rounded-2xl bg-neutral-950 dark:bg-[#090C10] hover:bg-neutral-900 border border-neutral-800 p-4 flex items-center justify-between gap-3 transition-colors group"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
-                    <BriefcaseBusiness className="h-4 w-4 text-emerald-400" />
+                  <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center shrink-0">
+                    <BriefcaseBusiness className="h-4 w-4 text-sky-400" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-[11px] text-neutral-400">
@@ -242,7 +242,7 @@ export function HeroSection({
                       maximumFractionDigits: 0,
                     })}
                   </p>
-                  <p className="text-[11px] text-neutral-400 group-hover:text-emerald-400 transition-colors">
+                  <p className="text-[11px] text-neutral-400 group-hover:text-sky-400 transition-colors">
                     {dayUp ? "+" : ""}
                     {dayPnlPercent.toFixed(2)}% today →
                   </p>
