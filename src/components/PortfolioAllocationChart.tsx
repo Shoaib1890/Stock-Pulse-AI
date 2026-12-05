@@ -6,23 +6,26 @@ interface SectorSlice {
   percent: number;
 }
 
+// Institutional editorial palette: Amber, Carbon, Teal, Terracotta, Gold, Stone
 const COLORS = [
-  "#2563eb",
-  "#10b981",
-  "#8b5cf6",
-  "#f59e0b",
-  "#ec4899",
-  "#06b6d4",
-  "#f97316",
-  "#64748b",
+  "#d97706",
+  "#18181b",
+  "#0d9488",
+  "#ea580c",
+  "#eab308",
+  "#78716c",
+  "#059669",
+  "#52525b",
 ];
 
 export function PortfolioAllocationChart({ data }: { data: SectorSlice[] }) {
   if (data.length === 0) return null;
 
   return (
-    <div className="bg-slate-50 dark:bg-slate-950/60 rounded-xl p-3 border border-slate-100 dark:border-slate-800/80">
-      <p className="text-[11px] font-medium text-slate-400 mb-2">Sector Allocation</p>
+    <div className="bg-stone-50 dark:bg-zinc-950/70 rounded-xl p-3 border border-stone-200/80 dark:border-zinc-800/80">
+      <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-2">
+        Sector Allocation
+      </p>
       <div className="flex items-center gap-4">
         <div className="w-24 h-24 shrink-0">
           <ResponsiveContainer width="100%" height="100%">
@@ -47,9 +50,9 @@ export function PortfolioAllocationChart({ data }: { data: SectorSlice[] }) {
                 contentStyle={{
                   fontSize: "12px",
                   borderRadius: "8px",
-                  border: "1px solid #334155",
-                  backgroundColor: "#0f172a",
-                  color: "#f8fafc",
+                  border: "1px solid #27272a",
+                  backgroundColor: "#09090b",
+                  color: "#fafaf9",
                 }}
               />
             </PieChart>
@@ -64,11 +67,11 @@ export function PortfolioAllocationChart({ data }: { data: SectorSlice[] }) {
                   className="w-2 h-2 rounded-full shrink-0"
                   style={{ backgroundColor: COLORS[idx % COLORS.length] }}
                 />
-                <span className="text-slate-600 dark:text-slate-300 truncate">
+                <span className="text-zinc-700 dark:text-zinc-300 truncate">
                   {slice.sector}
                 </span>
               </div>
-              <span className="font-mono font-semibold text-slate-700 dark:text-slate-200 shrink-0">
+              <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100 shrink-0">
                 {slice.percent}%
               </span>
             </div>

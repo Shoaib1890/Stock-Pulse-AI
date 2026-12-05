@@ -30,22 +30,22 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 px-4">
-          <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center space-y-4 shadow-sm">
+        <div className="min-h-screen flex items-center justify-center bg-stone-50 dark:bg-zinc-950 px-4">
+          <div className="max-w-md w-full bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 text-center space-y-4 shadow-sm">
             <div className="w-12 h-12 mx-auto rounded-2xl bg-red-50 dark:bg-red-950/50 flex items-center justify-center">
               <AlertTriangle className="h-6 w-6 text-red-500" />
             </div>
             <div>
-              <h2 className="font-bold text-slate-900 dark:text-slate-100 text-lg">
+              <h2 className="font-bold text-zinc-900 dark:text-zinc-100 text-lg">
                 Something went wrong
               </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
                 {this.state.message}
               </p>
             </div>
             <Button
               onClick={() => window.location.reload()}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              className="bg-amber-600 hover:bg-amber-700 text-white"
             >
               <RefreshCw className="h-4 w-4 mr-2" />
               Reload Dashboard

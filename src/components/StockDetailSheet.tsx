@@ -50,7 +50,6 @@ const RANGES: { id: ChartRange; label: string }[] = [
 function formatAxisTime(iso: string, range: ChartRange) {
   const d = new Date(iso);
   if (range === "1d") return format(d, "HH:mm");
-  if (range === "5d") return format(d, "d MMM");
   return format(d, "d MMM");
 }
 
@@ -93,22 +92,22 @@ export function StockDetailSheet({
     <Sheet open={Boolean(symbol)} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side="right"
-        className="w-full sm:max-w-xl overflow-y-auto bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800"
+        className="w-full sm:max-w-xl overflow-y-auto bg-white dark:bg-zinc-950 border-stone-200 dark:border-zinc-800"
       >
-        <SheetHeader className="text-left pb-4 border-b border-slate-100 dark:border-slate-800">
+        <SheetHeader className="text-left pb-4 border-b border-stone-100 dark:border-zinc-800">
           <div className="flex items-start justify-between gap-3 pr-6">
             <div>
               <div className="flex items-center gap-2">
-                <SheetTitle className="font-mono text-xl font-bold text-slate-900 dark:text-white">
+                <SheetTitle className="font-mono text-xl font-bold text-zinc-900 dark:text-white">
                   {symbol}
                 </SheetTitle>
                 {quote?.sector && (
-                  <Badge variant="outline" className="text-xs">
+                  <Badge variant="outline" className="text-xs border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/50">
                     {quote.sector}
                   </Badge>
                 )}
               </div>
-              <SheetDescription className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <SheetDescription className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                 {quote?.name || "Loading NSE quote…"} · NSE
               </SheetDescription>
             </div>
@@ -122,7 +121,7 @@ export function StockDetailSheet({
                 className={
                   isTracked
                     ? "border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400"
-                    : "bg-blue-600 hover:bg-blue-700 text-white"
+                    : "bg-zinc-900 hover:bg-zinc-800 dark:bg-amber-500 dark:hover:bg-amber-600 text-white dark:text-zinc-950 font-semibold"
                 }
               >
                 {isTracked ? (
@@ -142,21 +141,20 @@ export function StockDetailSheet({
         </SheetHeader>
 
         <div className="py-5 space-y-6">
-          {/* Price Header */}
           {detailQuery.isLoading ? (
             <div className="space-y-3">
               <Skeleton className="h-9 w-40" />
               <Skeleton className="h-52 w-full rounded-xl" />
             </div>
           ) : detailQuery.isError || !detail || !quote ? (
-            <div className="rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 p-4 text-sm text-red-700 dark:text-red-300">
+            <div className="rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 p-4 text-sm text-rose-700 dark:text-rose-300">
               Could not load live NSE chart for {symbol}.
             </div>
           ) : (
             <>
               <div className="flex items-end justify-between flex-wrap gap-3">
                 <div>
-                  <p className="text-3xl font-bold font-mono text-slate-900 dark:text-white">
+                  <p className="text-3xl font-bold font-mono text-zinc-900 dark:text-white">
                     ₹
                     {quote.price.toLocaleString("en-IN", {
                       minimumFractionDigits: 2,
@@ -178,23 +176,23 @@ export function StockDetailSheet({
                       ₹{detail.rangeChange.toFixed(2)} ({detail.rangeChangePercent >= 0 ? "+" : ""}
                       {detail.rangeChangePercent.toFixed(2)}%)
                     </span>
-                    <span className="text-xs text-slate-400 uppercase">
+                    <span className="text-xs text-zinc-400 uppercase font-mono">
                       {range} return
                     </span>
                   </div>
                 </div>
 
                 {/* Timeframe Pills */}
-                <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-lg">
+                <div className="flex items-center gap-1 bg-stone-100 dark:bg-zinc-900 p-1 rounded-lg border border-stone-200/70 dark:border-zinc-800">
                   {RANGES.map((r) => (
                     <button
                       key={r.id}
                       type="button"
                       onClick={() => setRange(r.id)}
-                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
+                      className={`px-2.5 py-1 rounded-md text-xs font-mono font-semibold transition-colors ${
                         range === r.id
-                          ? "bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm"
-                          : "text-slate-500 hover:text-slate-900 dark:hover:text-slate-200"
+                          ? "bg-zinc-900 dark:bg-amber-500 text-white dark:text-zinc-950 shadow-sm"
+                          : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
                       }`}
                     >
                       {r.label}
@@ -204,7 +202,7 @@ export function StockDetailSheet({
               </div>
 
               {/* Price Area Chart */}
-              <div className="h-56 w-full rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-100 dark:border-slate-800 p-3">
+              <div className="h-56 w-full rounded-xl bg-stone-50 dark:bg-zinc-900/70 border border-stone-200/80 dark:border-zinc-800 p-3">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={detail.history}>
                     <defs>
@@ -217,7 +215,7 @@ export function StockDetailSheet({
                       dataKey="time"
                       tickFormatter={(v) => formatAxisTime(v, range)}
                       minTickGap={32}
-                      tick={{ fontSize: 11, fill: "#94a3b8" }}
+                      tick={{ fontSize: 11, fill: "#71717a" }}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -225,7 +223,7 @@ export function StockDetailSheet({
                       domain={["auto", "auto"]}
                       width={58}
                       tickFormatter={(v) => `₹${v}`}
-                      tick={{ fontSize: 11, fill: "#94a3b8" }}
+                      tick={{ fontSize: 11, fill: "#71717a" }}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -238,11 +236,11 @@ export function StockDetailSheet({
                         "Price",
                       ]}
                       contentStyle={{
-                        backgroundColor: "#0f172a",
-                        border: "1px solid #334155",
+                        backgroundColor: "#09090b",
+                        border: "1px solid #27272a",
                         borderRadius: "10px",
                         fontSize: "12px",
-                        color: "#f8fafc",
+                        color: "#fafaf9",
                       }}
                     />
                     <Area
@@ -260,27 +258,27 @@ export function StockDetailSheet({
 
               {/* Key Stats Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="rounded-xl bg-slate-50 dark:bg-slate-900 p-3 border border-slate-100 dark:border-slate-800">
-                  <p className="text-[11px] text-slate-400">Prev Close</p>
-                  <p className="font-mono font-semibold text-sm text-slate-900 dark:text-slate-100 mt-0.5">
+                <div className="rounded-xl bg-stone-50 dark:bg-zinc-900 p-3 border border-stone-200/70 dark:border-zinc-800">
+                  <p className="text-[11px] text-zinc-400">Prev Close</p>
+                  <p className="font-mono font-semibold text-sm text-zinc-900 dark:text-zinc-100 mt-0.5">
                     {quote.previousClose ? `₹${quote.previousClose.toLocaleString("en-IN")}` : "—"}
                   </p>
                 </div>
-                <div className="rounded-xl bg-slate-50 dark:bg-slate-900 p-3 border border-slate-100 dark:border-slate-800">
-                  <p className="text-[11px] text-slate-400">Day High</p>
-                  <p className="font-mono font-semibold text-sm text-slate-900 dark:text-slate-100 mt-0.5">
+                <div className="rounded-xl bg-stone-50 dark:bg-zinc-900 p-3 border border-stone-200/70 dark:border-zinc-800">
+                  <p className="text-[11px] text-zinc-400">Day High</p>
+                  <p className="font-mono font-semibold text-sm text-zinc-900 dark:text-zinc-100 mt-0.5">
                     {quote.dayHigh ? `₹${quote.dayHigh.toLocaleString("en-IN")}` : "—"}
                   </p>
                 </div>
-                <div className="rounded-xl bg-slate-50 dark:bg-slate-900 p-3 border border-slate-100 dark:border-slate-800">
-                  <p className="text-[11px] text-slate-400">Day Low</p>
-                  <p className="font-mono font-semibold text-sm text-slate-900 dark:text-slate-100 mt-0.5">
+                <div className="rounded-xl bg-stone-50 dark:bg-zinc-900 p-3 border border-stone-200/70 dark:border-zinc-800">
+                  <p className="text-[11px] text-zinc-400">Day Low</p>
+                  <p className="font-mono font-semibold text-sm text-zinc-900 dark:text-zinc-100 mt-0.5">
                     {quote.dayLow ? `₹${quote.dayLow.toLocaleString("en-IN")}` : "—"}
                   </p>
                 </div>
-                <div className="rounded-xl bg-slate-50 dark:bg-slate-900 p-3 border border-slate-100 dark:border-slate-800">
-                  <p className="text-[11px] text-slate-400">Volume</p>
-                  <p className="font-mono font-semibold text-sm text-slate-900 dark:text-slate-100 mt-0.5">
+                <div className="rounded-xl bg-stone-50 dark:bg-zinc-900 p-3 border border-stone-200/70 dark:border-zinc-800">
+                  <p className="text-[11px] text-zinc-400">Volume</p>
+                  <p className="font-mono font-semibold text-sm text-zinc-900 dark:text-zinc-100 mt-0.5">
                     {formatVolume(quote.volume)}
                   </p>
                 </div>
@@ -288,17 +286,17 @@ export function StockDetailSheet({
 
               {/* 52-Week Range Bar */}
               {w52Pct !== null && w52Low != null && w52High != null && (
-                <div className="rounded-xl bg-slate-50 dark:bg-slate-900 p-3.5 border border-slate-100 dark:border-slate-800 space-y-2">
+                <div className="rounded-xl bg-stone-50 dark:bg-zinc-900 p-3.5 border border-stone-200/70 dark:border-zinc-800 space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-400 font-medium">52-Week Range</span>
-                    <span className="font-mono text-slate-600 dark:text-slate-300">
+                    <span className="text-zinc-500 dark:text-zinc-400 font-medium">52-Week Range</span>
+                    <span className="font-mono text-zinc-700 dark:text-zinc-300">
                       ₹{w52Low.toLocaleString("en-IN")} — ₹{w52High.toLocaleString("en-IN")}
                     </span>
                   </div>
-                  <div className="relative h-2 bg-slate-200 dark:bg-slate-800 rounded-full">
+                  <div className="relative h-2 bg-stone-200 dark:bg-zinc-800 rounded-full">
                     <div
-                      className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-blue-600 border-2 border-white dark:border-slate-950 shadow"
-                      style={{ left: `calc(${w52Pct}% - 6px)` }}
+                      className="absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-amber-500 border-2 border-white dark:border-zinc-950 shadow"
+                      style={{ left: `calc(${w52Pct}% - 7px)` }}
                     />
                   </div>
                 </div>
@@ -306,11 +304,11 @@ export function StockDetailSheet({
             </>
           )}
 
-          {/* Related News for This Stock */}
-          <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          {/* Related News */}
+          <div className="space-y-3 pt-2 border-t border-stone-100 dark:border-zinc-800">
             <div className="flex items-center gap-2">
-              <Newspaper className="h-4 w-4 text-slate-500" />
-              <h3 className="font-semibold text-sm text-slate-900 dark:text-slate-100">
+              <Newspaper className="h-4 w-4 text-amber-600 dark:text-amber-500" />
+              <h3 className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">
                 Latest {symbol} Headlines
               </h3>
             </div>
@@ -320,7 +318,7 @@ export function StockDetailSheet({
                 <Skeleton className="h-16 w-full rounded-xl" />
               </div>
             ) : !newsQuery.data || newsQuery.data.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4 text-center">
+              <p className="text-xs text-zinc-400 py-4 text-center">
                 No recent headlines matched {symbol} across active feeds.
               </p>
             ) : (
@@ -331,15 +329,15 @@ export function StockDetailSheet({
                     href={item.url || "#"}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block rounded-xl border border-slate-200 dark:border-slate-800 p-3 hover:border-blue-400 dark:hover:border-blue-600 transition-colors group"
+                    className="block rounded-xl border border-stone-200 dark:border-zinc-800 p-3 hover:border-amber-400 dark:hover:border-amber-500/70 transition-colors group"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 line-clamp-2">
+                      <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-100 group-hover:text-amber-700 dark:group-hover:text-amber-400 line-clamp-2">
                         {item.title}
                       </p>
-                      <ExternalLink className="h-3.5 w-3.5 text-slate-400 shrink-0 mt-0.5" />
+                      <ExternalLink className="h-3.5 w-3.5 text-zinc-400 shrink-0 mt-0.5" />
                     </div>
-                    <p className="text-[11px] text-slate-400 mt-1.5">
+                    <p className="text-[11px] text-zinc-400 mt-1.5">
                       {item.source}
                       {item.pubDate
                         ? ` · ${formatDistanceToNow(new Date(item.pubDate), { addSuffix: true })}`

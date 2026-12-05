@@ -18,13 +18,12 @@ function renderFormattedLine(line: string, key: number) {
   const isBullet = /^[-*•]\s+/.test(trimmed);
   const clean = isBullet ? trimmed.replace(/^[-*•]\s+/, "") : trimmed;
 
-  // Render **bold** inline segments safely without dangerouslySetInnerHTML
   const parts = clean.split(/(\*\*[^*]+\*\*)/g).map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
         <strong
           key={idx}
-          className="font-semibold text-slate-900 dark:text-white"
+          className="font-semibold text-zinc-900 dark:text-amber-300"
         >
           {part.slice(2, -2)}
         </strong>
@@ -37,7 +36,7 @@ function renderFormattedLine(line: string, key: number) {
     return (
       <li
         key={key}
-        className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed ml-4 list-disc"
+        className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed ml-4 list-disc"
       >
         {parts}
       </li>
@@ -47,7 +46,7 @@ function renderFormattedLine(line: string, key: number) {
   return (
     <p
       key={key}
-      className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed"
+      className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-200 leading-relaxed"
     >
       {parts}
     </p>
@@ -109,25 +108,25 @@ export function AiBriefCard({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-indigo-200/80 dark:border-indigo-900/70 bg-gradient-to-br from-white via-blue-50/40 to-indigo-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/40 p-5">
+    <div className="relative overflow-hidden rounded-2xl border border-amber-200/90 dark:border-amber-900/50 bg-gradient-to-br from-white via-amber-50/40 to-orange-50/40 dark:from-zinc-900 dark:via-zinc-900 dark:to-amber-950/20 p-5 shadow-sm">
       <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-sm">
-            <Sparkles className="h-3.5 w-3.5 text-white" />
+        <div className="flex items-center gap-2.5">
+          <div className="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-amber-500 flex items-center justify-center shadow-sm">
+            <Sparkles className="h-3.5 w-3.5 text-amber-400 dark:text-zinc-950" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="font-semibold text-sm text-slate-900 dark:text-white">
+              <h2 className="font-semibold text-sm text-zinc-900 dark:text-white">
                 AI Daily Portfolio Brief
               </h2>
               <Badge
                 variant="outline"
-                className="text-[10px] px-1.5 py-0 h-4 border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 bg-indigo-50/80 dark:bg-indigo-950/60"
+                className="text-[10px] font-mono px-1.5 py-0 h-4 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60"
               >
                 Live Stream
               </Badge>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
               Grounded in today&apos;s Indian market feeds &amp; your{" "}
               {holdings.length > 0
                 ? `${holdings.length} tracked holdings`
@@ -141,9 +140,9 @@ export function AiBriefCard({
             variant="outline"
             size="sm"
             onClick={onOpenCopilot}
-            className="h-8 text-xs border-indigo-200 dark:border-indigo-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60"
+            className="h-8 text-xs border-stone-300 dark:border-zinc-700 hover:bg-amber-50 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200"
           >
-            <Sparkles className="h-3.5 w-3.5 mr-1.5 text-indigo-600 dark:text-indigo-400" />
+            <Sparkles className="h-3.5 w-3.5 mr-1.5 text-amber-600 dark:text-amber-400" />
             Ask Copilot
           </Button>
           {streaming ? (
@@ -161,7 +160,7 @@ export function AiBriefCard({
               size="sm"
               onClick={generate}
               disabled={headlines.length === 0}
-              className="h-8 text-xs bg-indigo-600 hover:bg-indigo-700 text-white"
+              className="h-8 text-xs bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600 text-white dark:text-zinc-950 font-semibold"
             >
               <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
               {content ? "Regenerate" : "Generate Brief"}
@@ -177,16 +176,19 @@ export function AiBriefCard({
       )}
 
       {!content && !streaming && !error && (
-        <div className="rounded-xl border border-dashed border-indigo-200 dark:border-indigo-900/70 bg-white/60 dark:bg-slate-950/40 px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        <div className="rounded-xl border border-dashed border-amber-300/80 dark:border-amber-900/60 bg-white/75 dark:bg-zinc-950/50 px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
             Synthesize today&apos;s top catalysts, sector movers, and key risks across{" "}
-            <strong>ET Markets, Moneycontrol &amp; NDTV Profit</strong> in seconds.
+            <strong className="text-zinc-900 dark:text-zinc-100">
+              ET Markets, Moneycontrol, Mint &amp; NDTV Profit
+            </strong>{" "}
+            in seconds.
           </p>
           <button
             type="button"
             onClick={generate}
             disabled={headlines.length === 0}
-            className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0 text-left sm:text-right disabled:opacity-50"
+            className="text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline shrink-0 text-left sm:text-right disabled:opacity-50"
           >
             Stream live brief →
           </button>
@@ -194,21 +196,21 @@ export function AiBriefCard({
       )}
 
       {(content || streaming) && (
-        <div className="rounded-xl bg-white/85 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-4 space-y-2">
+        <div className="rounded-xl bg-white/90 dark:bg-zinc-950/70 border border-stone-200/80 dark:border-zinc-800 p-4 space-y-2">
           {content ? (
             <div className="space-y-1.5">
               {content.split("\n").map((line, idx) => renderFormattedLine(line, idx))}
               {streaming && (
-                <span className="inline-block w-2 h-4 bg-indigo-500 animate-pulse align-middle ml-1 rounded-sm" />
+                <span className="inline-block w-2 h-4 bg-amber-500 animate-pulse align-middle ml-1 rounded-sm" />
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-              <RefreshCw className="h-3.5 w-3.5 animate-spin text-indigo-500" />
+            <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+              <RefreshCw className="h-3.5 w-3.5 animate-spin text-amber-600" />
               Synthesizing market headlines…
             </div>
           )}
-          <p className="text-[10px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <p className="text-[10px] text-zinc-400 pt-2 border-t border-stone-100 dark:border-zinc-800">
             AI-generated summary from live RSS feeds for informational purposes only — not investment advice.
           </p>
         </div>
