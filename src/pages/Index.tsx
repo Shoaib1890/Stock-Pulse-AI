@@ -32,7 +32,7 @@ import {
   usePortfolioNews,
   usePortfolioSentiment,
 } from "@/hooks/useMarketData";
-import { MarketPulseBar } from "@/components/MarketPulseBar";
+import { HeroSection } from "@/components/HeroSection";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { StockSearchCombobox } from "@/components/StockSearchCombobox";
 import { PortfolioAllocationChart } from "@/components/PortfolioAllocationChart";
@@ -228,25 +228,61 @@ const Index = () => {
   const dayPositive = metrics.dayPnl >= 0;
   const totalPositive = metrics.totalPnl >= 0;
 
+  const scrollToWorkspace = (targetTab?: string) => {
+    if (targetTab) {
+      setActiveTab(targetTab);
+      if (targetTab === "ai-sentiment") setSentimentEnabled(true);
+    }
+    document
+      .getElementById("workspace")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <div className="min-h-screen bg-fintech-canvas text-neutral-900 dark:text-neutral-100 flex flex-col">
-      {/* Top Navbar */}
+      {/* Clean Public SaaS Navbar */}
       <nav className="sticky top-0 z-30 bg-white/80 dark:bg-[#0B0E11]/90 backdrop-blur-md border-b border-sky-200/70 dark:border-neutral-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14 gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-sm">
-                <BarChart3 className="h-4 w-4 text-white" />
+          <div className="flex items-center justify-between h-16 gap-3">
+            <div className="flex items-center gap-6">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-600 to-emerald-500 flex items-center justify-center shadow-sm">
+                  <BarChart3 className="h-4 w-4 text-white" />
+                </div>
+                <span className="font-extrabold text-neutral-950 dark:text-white text-base tracking-tight">
+                  StockPulse
+                </span>
+                <Badge
+                  variant="outline"
+                  className="text-[10px] font-mono border-sky-200 dark:border-emerald-800 text-sky-700 dark:text-emerald-300 bg-sky-50 dark:bg-emerald-950/60 font-semibold"
+                >
+                  INDIA
+                </Badge>
               </div>
-              <span className="font-bold text-neutral-950 dark:text-white text-base tracking-tight">
-                StockPulse
-              </span>
-              <Badge
-                variant="outline"
-                className="text-[11px] font-mono border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 font-semibold"
-              >
-                INDIA
-              </Badge>
+
+              <div className="hidden md:flex items-center gap-1 text-sm font-medium text-neutral-600 dark:text-neutral-300">
+                <button
+                  type="button"
+                  onClick={() => scrollToWorkspace("all-news")}
+                  className="px-3 py-1.5 rounded-lg hover:bg-sky-50 dark:hover:bg-neutral-800/80 hover:text-neutral-950 dark:hover:text-white transition-colors"
+                >
+                  Markets
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToWorkspace("portfolio")}
+                  className="px-3 py-1.5 rounded-lg hover:bg-sky-50 dark:hover:bg-neutral-800/80 hover:text-neutral-950 dark:hover:text-white transition-colors"
+                >
+                  Portfolio
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToWorkspace("ai-sentiment")}
+                  className="px-3 py-1.5 rounded-lg hover:bg-sky-50 dark:hover:bg-neutral-800/80 hover:text-neutral-950 dark:hover:text-white transition-colors"
+                >
+                  AI Sentiment
+                </button>
+              </div>
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
@@ -254,14 +290,13 @@ const Index = () => {
                 variant="outline"
                 size="sm"
                 onClick={() => setCopilotOpen(true)}
-                className="h-8 text-xs border-emerald-200 dark:border-emerald-800/80 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 font-medium"
+                className="h-8 text-xs border-sky-200 dark:border-emerald-800/80 bg-white/90 dark:bg-emerald-950/40 text-neutral-800 dark:text-emerald-300 hover:bg-sky-50 dark:hover:bg-emerald-950/80 font-semibold"
               >
-                <Sparkles className="h-3.5 w-3.5 sm:mr-1.5" />
+                <Sparkles className="h-3.5 w-3.5 sm:mr-1.5 text-emerald-600 dark:text-emerald-400" />
                 <span className="hidden sm:inline">Ask AI</span>
               </Button>
 
-              {/* Live / Connecting / Offline Status */}
-              <div className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800">
+              <div className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-white/80 dark:bg-neutral-900 border border-sky-200/70 dark:border-neutral-800">
                 {apiOffline ? (
                   <>
                     <WifiOff className="h-3 w-3 text-rose-500" />
@@ -271,8 +306,8 @@ const Index = () => {
                   </>
                 ) : isWakingUp ? (
                   <>
-                    <RefreshCw className="h-3 w-3 text-emerald-600 animate-spin" />
-                    <span className="text-emerald-700 dark:text-emerald-400 font-medium hidden sm:inline">
+                    <RefreshCw className="h-3 w-3 text-sky-600 animate-spin" />
+                    <span className="text-sky-700 dark:text-emerald-400 font-medium hidden sm:inline">
                       Connecting
                     </span>
                   </>
@@ -293,7 +328,7 @@ const Index = () => {
                 size="sm"
                 onClick={handleRefreshAll}
                 disabled={isRefreshingAny}
-                className="h-8 w-8 p-0 text-neutral-500 dark:text-neutral-400 hover:text-emerald-600 dark:hover:text-emerald-400"
+                className="h-8 w-8 p-0 text-neutral-500 dark:text-neutral-400 hover:text-sky-600 dark:hover:text-emerald-400"
                 aria-label="Refresh market data"
                 title="Refresh live quotes & news"
               >
@@ -306,16 +341,10 @@ const Index = () => {
         </div>
       </nav>
 
-      {/* High-Contrast Indian Market Benchmark Ticker Strip */}
-      <MarketPulseBar
-        data={indicesQuery.data}
-        isLoading={indicesQuery.isLoading}
-      />
-
       {/* Cold-start / Offline Notice Banner */}
       {apiOffline && (
-        <div className="bg-emerald-50 dark:bg-emerald-950/40 border-b border-emerald-200 dark:border-emerald-900">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3 text-xs text-emerald-900 dark:text-emerald-200">
+        <div className="bg-sky-50 dark:bg-emerald-950/40 border-b border-sky-200 dark:border-emerald-900">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3 text-xs text-sky-900 dark:text-emerald-200">
             <span>
               Market data server is waking up or unreachable. Free cloud instances can take 20–40 seconds on first visit.
             </span>
@@ -323,7 +352,7 @@ const Index = () => {
               size="sm"
               variant="outline"
               onClick={handleRefreshAll}
-              className="h-7 text-xs border-emerald-300 dark:border-emerald-700 shrink-0"
+              className="h-7 text-xs border-sky-300 dark:border-emerald-700 shrink-0"
             >
               Retry Now
             </Button>
@@ -331,8 +360,24 @@ const Index = () => {
         </div>
       )}
 
-      {/* Main Content */}
-      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+      {/* Startup-Grade Live Hero Section */}
+      <HeroSection
+        indices={indicesQuery.data}
+        loadingIndices={indicesQuery.isLoading}
+        portfolioValue={metrics.totalValue}
+        dayPnl={metrics.dayPnl}
+        dayPnlPercent={metrics.dayPnlPercent}
+        holdingsCount={portfolio.holdings.length}
+        onExploreWorkspace={() => scrollToWorkspace()}
+        onOpenCopilot={() => setCopilotOpen(true)}
+        onJumpToPortfolio={() => scrollToWorkspace("portfolio")}
+      />
+
+      {/* Interactive Workspace */}
+      <main
+        id="workspace"
+        className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6 flex-1 scroll-mt-16"
+      >
         {/* Top Overview + Search Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Portfolio Overview Card */}
