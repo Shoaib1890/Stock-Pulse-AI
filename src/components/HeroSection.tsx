@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   BriefcaseBusiness,
+  Compass,
   Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ interface HeroSectionProps {
   onExploreWorkspace: () => void;
   onOpenCopilot: () => void;
   onJumpToPortfolio: () => void;
+  onStartTour: () => void;
 }
 
 export function HeroSection({
@@ -31,6 +33,7 @@ export function HeroSection({
   onExploreWorkspace,
   onOpenCopilot,
   onJumpToPortfolio,
+  onStartTour,
 }: HeroSectionProps) {
   const dayUp = dayPnl >= 0;
 
@@ -84,6 +87,16 @@ export function HeroSection({
               >
                 <Sparkles className="h-4 w-4 mr-2 text-emerald-600 dark:text-emerald-400" />
                 Ask AI Copilot
+              </Button>
+
+              <Button
+                size="lg"
+                variant="ghost"
+                onClick={onStartTour}
+                className="h-11 px-4 rounded-xl text-neutral-600 dark:text-neutral-300 hover:text-emerald-700 dark:hover:text-emerald-400 font-medium"
+              >
+                <Compass className="h-4 w-4 mr-1.5" />
+                15s Tour
               </Button>
             </div>
 

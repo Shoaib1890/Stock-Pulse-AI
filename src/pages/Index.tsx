@@ -6,6 +6,7 @@ import {
   Brain,
   BriefcaseBusiness,
   ChevronDown,
+  Compass,
   IndianRupee,
   Newspaper,
   RefreshCw,
@@ -33,6 +34,7 @@ import {
   usePortfolioSentiment,
 } from "@/hooks/useMarketData";
 import { HeroSection } from "@/components/HeroSection";
+import { QuickTour, type TourStep } from "@/components/QuickTour";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { StockSearchCombobox } from "@/components/StockSearchCombobox";
 import { PortfolioAllocationChart } from "@/components/PortfolioAllocationChart";
@@ -89,6 +91,7 @@ const Index = () => {
   const [sentimentEnabled, setSentimentEnabled] = useState(false);
   const [selectedSymbol, setSelectedSymbol] = useState<string | null>(null);
   const [copilotOpen, setCopilotOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
   const [newsSearch, setNewsSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [sourceFilter, setSourceFilter] = useState("all");
@@ -238,6 +241,44 @@ const Index = () => {
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const tourSteps: TourStep[] = useMemo(
+    () => [
+      {
+        targetId: "tour-portfolio",
+        badge: "Step 1",
+        title: "Live NSE Portfolio & Sector Breakdown",
+        description:
+          "Tracks real-time NSE quotes (auto-refreshed via TanStack Query), live Day's P&L, Total Return %, a Recharts sector allocation donut, and on-demand portfolio AI mood.",
+      },
+      {
+        targetId: "tour-search",
+        badge: "Step 2",
+        title: "Search 65+ NSE Equities & Add Holdings",
+        description:
+          "Search by ticker or company name with instant autocomplete (plus Yahoo NSE fallback), set share quantity, or one-click add popular NIFTY stocks.",
+      },
+      {
+        targetId: "tour-ai-brief",
+        badge: "Step 3",
+        title: "SSE-Streamed AI Brief & RAG Copilot",
+        description:
+          "Stream an executive daily portfolio brief or ask free-form questions grounded in live RSS headlines with clickable inline [1] source citations.",
+        actionLabel: "Open Ask AI Copilot",
+        onAction: () => setCopilotOpen(true),
+      },
+      {
+        targetId: "tour-workspace-tabs",
+        badge: "Step 4",
+        title: "9 Financial Feeds, 1D–1Y Charts & Sentiment",
+        description:
+          "Browse 200+ deduplicated Indian market articles, click any ticker badge or portfolio card for interactive 1D–1Y Recharts charts, and view batched Groq sentiment.",
+        actionLabel: "Preview TCS 1D–1Y Live Chart",
+        onAction: () => setSelectedSymbol("TCS"),
+      },
+    ],
+    []
+  );
+
   return (
     <div className="min-h-screen bg-fintech-canvas text-neutral-900 dark:text-neutral-100 flex flex-col">
       {/* Clean Public SaaS Navbar */}
@@ -286,6 +327,17 @@ const Index = () => {
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setTourOpen(true)}
+                className="h-8 text-xs text-neutral-600 dark:text-neutral-300 hover:text-emerald-700 dark:hover:text-emerald-400"
+                title="Take a 15-second guided tour"
+              >
+                <Compass className="h-3.5 w-3.5 sm:mr-1.5" />
+                <span className="hidden sm:inline">Tour</span>
+              </Button>
+
               <Button
                 variant="outline"
                 size="sm"
@@ -371,6 +423,7 @@ const Index = () => {
         onExploreWorkspace={() => scrollToWorkspace()}
         onOpenCopilot={() => setCopilotOpen(true)}
         onJumpToPortfolio={() => scrollToWorkspace("portfolio")}
+        onStartTour={() => setTourOpen(true)}
       />
 
       {/* Interactive Workspace */}
@@ -381,7 +434,10 @@ const Index = () => {
         {/* Top Overview + Search Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Portfolio Overview Card */}
-          <div className="lg:col-span-2 bg-white/90 dark:bg-[#11161C]/95 backdrop-blur-sm rounded-2xl border border-sky-200/60 dark:border-neutral-800 p-5 flex flex-col justify-between gap-4 shadow-sm">
+          <div
+            id="tour-portfolio"
+            className="lg:col-span-2 bg-white/90 dark:bg-[#11161C]/95 backdrop-blur-sm rounded-2xl border border-sky-200/60 dark:border-neutral-800 p-5 flex flex-col justify-between gap-4 shadow-sm"
+          >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <BriefcaseBusiness className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
@@ -558,21 +614,26 @@ const Index = () => {
           </div>
 
           {/* Search & Add NSE Stock */}
-          <StockSearchCombobox
-            trackedSymbols={portfolio.symbols}
-            addingSymbol={portfolio.addingSymbol}
-            onAddStock={handleAddStock}
-          />
+          <div id="tour-search" className="h-full">
+            <StockSearchCombobox
+              trackedSymbols={portfolio.symbols}
+              addingSymbol={portfolio.addingSymbol}
+              onAddStock={handleAddStock}
+            />
+          </div>
         </div>
 
         {/* Streamed AI Daily Portfolio Brief */}
-        <AiBriefCard
-          holdings={portfolio.holdings}
-          headlines={portfolioNewsItems.length > 0 ? portfolioNewsItems : allNews}
-          onOpenCopilot={() => setCopilotOpen(true)}
-        />
+        <div id="tour-ai-brief">
+          <AiBriefCard
+            holdings={portfolio.holdings}
+            headlines={portfolioNewsItems.length > 0 ? portfolioNewsItems : allNews}
+            onOpenCopilot={() => setCopilotOpen(true)}
+          />
+        </div>
 
         {/* Workspace Tabs */}
+        <div id="tour-workspace-tabs">
         <Tabs
           value={activeTab}
           onValueChange={(val) => {
@@ -915,7 +976,15 @@ const Index = () => {
               )}
           </TabsContent>
         </Tabs>
+        </div>
       </main>
+
+      {/* Optional 4-step Guided Tour */}
+      <QuickTour
+        open={tourOpen}
+        onClose={() => setTourOpen(false)}
+        steps={tourSteps}
+      />
 
       {/* Slide-over Drawers */}
       <StockDetailSheet
