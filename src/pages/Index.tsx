@@ -229,9 +229,9 @@ const Index = () => {
   const totalPositive = metrics.totalPnl >= 0;
 
   return (
-    <div className="min-h-screen bg-[#F7F9FA] dark:bg-[#090C10] text-neutral-900 dark:text-neutral-100 flex flex-col">
+    <div className="min-h-screen bg-fintech-canvas text-neutral-900 dark:text-neutral-100 flex flex-col">
       {/* Top Navbar */}
-      <nav className="sticky top-0 z-30 bg-white/95 dark:bg-[#0B0E11]/95 backdrop-blur-md border-b border-neutral-200/90 dark:border-neutral-800">
+      <nav className="sticky top-0 z-30 bg-white/80 dark:bg-[#0B0E11]/90 backdrop-blur-md border-b border-sky-200/70 dark:border-neutral-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 gap-3">
             <div className="flex items-center gap-2.5">
@@ -336,7 +336,7 @@ const Index = () => {
         {/* Top Overview + Search Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Portfolio Overview Card */}
-          <div className="lg:col-span-2 bg-white dark:bg-[#11161C] rounded-2xl border border-neutral-200/90 dark:border-neutral-800 p-5 flex flex-col justify-between gap-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div className="lg:col-span-2 bg-white/90 dark:bg-[#11161C]/95 backdrop-blur-sm rounded-2xl border border-sky-200/60 dark:border-neutral-800 p-5 flex flex-col justify-between gap-4 shadow-sm">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <BriefcaseBusiness className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
@@ -535,7 +535,7 @@ const Index = () => {
             if (val === "ai-sentiment") setSentimentEnabled(true);
           }}
         >
-          <TabsList className="bg-white dark:bg-[#11161C] border border-neutral-200/90 dark:border-neutral-800 rounded-xl p-1 h-auto gap-1 flex-wrap shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <TabsList className="bg-white/85 dark:bg-[#11161C] backdrop-blur-sm border border-sky-200/70 dark:border-neutral-800 rounded-xl p-1 h-auto gap-1 flex-wrap shadow-sm">
             <TabsTrigger
               value="all-news"
               className="rounded-lg text-sm data-[state=active]:bg-emerald-600 dark:data-[state=active]:bg-emerald-500 data-[state=active]:text-white dark:data-[state=active]:text-neutral-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
@@ -891,7 +891,7 @@ const Index = () => {
       />
 
       {/* Footer */}
-      <footer className="mt-10 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0B0E11] py-4">
+      <footer className="mt-10 border-t border-sky-200/70 dark:border-neutral-800 bg-white/75 dark:bg-[#0B0E11]/90 backdrop-blur-md py-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
           <span>
             © {new Date().getFullYear()} StockPulse India · Live NSE Intelligence &amp; AI Copilot

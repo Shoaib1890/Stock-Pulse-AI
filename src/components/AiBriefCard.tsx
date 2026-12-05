@@ -108,7 +108,7 @@ export function AiBriefCard({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-gradient-to-br from-white via-emerald-50/40 to-teal-50/40 dark:from-[#11161C] dark:via-[#11161C] dark:to-emerald-950/25 p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+    <div className="relative overflow-hidden rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-gradient-to-br from-white/95 via-sky-50/50 to-emerald-50/50 dark:from-[#11161C] dark:via-[#11161C] dark:to-emerald-950/25 backdrop-blur-sm p-5 shadow-sm">
       <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-sm">

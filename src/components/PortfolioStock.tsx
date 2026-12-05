@@ -51,7 +51,7 @@ const PortfolioStock = ({
       role="button"
       tabIndex={0}
       onKeyDown={(e) => e.key === "Enter" && onSelect()}
-      className="group relative bg-white dark:bg-[#11161C] rounded-xl border border-neutral-200/90 dark:border-neutral-800 p-4 hover:shadow-md hover:border-emerald-400 dark:hover:border-emerald-500/60 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+      className="group relative bg-white/90 dark:bg-[#11161C]/95 backdrop-blur-sm rounded-xl border border-sky-200/60 dark:border-neutral-800 p-4 hover:shadow-md hover:border-emerald-400 dark:hover:border-emerald-500/60 transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-[0_1px_3px_rgba(14,116,144,0.04)]"
     >
       {/* Top-right action buttons */}
       <div

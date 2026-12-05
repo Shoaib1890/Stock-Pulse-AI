@@ -82,7 +82,7 @@ const NewsCard = ({
       tabIndex={hasLink ? 0 : undefined}
       onKeyDown={hasLink ? (e) => e.key === "Enter" && handleOpen() : undefined}
       aria-label={hasLink ? `Read full article: ${news.title}` : undefined}
-      className={`group bg-white dark:bg-[#11161C] rounded-xl border border-neutral-200/90 dark:border-neutral-800 border-l-4 ${borderClass} p-5 transition-all duration-200 flex flex-col justify-between ${
+      className={`group bg-white/90 dark:bg-[#11161C]/95 backdrop-blur-sm rounded-xl border border-sky-200/60 dark:border-neutral-800 border-l-4 ${borderClass} p-5 transition-all duration-200 flex flex-col justify-between shadow-[0_1px_3px_rgba(14,116,144,0.04)] ${
         hasLink
           ? "cursor-pointer hover:shadow-md hover:border-neutral-300 dark:hover:border-neutral-700"
           : ""
