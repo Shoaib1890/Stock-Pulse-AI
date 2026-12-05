@@ -9,20 +9,24 @@ interface MarketPulseBarProps {
 
 export function MarketPulseBar({ data, isLoading }: MarketPulseBarProps) {
   return (
-    <div className="bg-zinc-950 text-zinc-100 border-b border-zinc-800/90">
+    <div className="bg-[#0B0E11] text-neutral-100 border-b border-neutral-800/90">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4 py-2 overflow-x-auto no-scrollbar">
           {/* NSE Session Status */}
-          <div className="flex items-center gap-2 shrink-0 pr-3.5 border-r border-zinc-800">
+          <div className="flex items-center gap-2 shrink-0 pr-3.5 border-r border-neutral-800">
             <span
               className={`w-2 h-2 rounded-full ${
                 data?.marketOpen
                   ? "bg-emerald-400 animate-pulse"
-                  : "bg-amber-500"
+                  : "bg-neutral-500"
               }`}
             />
-            <span className="text-[11px] font-mono font-semibold tracking-wider uppercase text-amber-400">
-              NSE {data?.marketOpen ? "LIVE" : "CLOSED"}
+            <span
+              className={`text-[11px] font-mono font-semibold tracking-wider uppercase ${
+                data?.marketOpen ? "text-emerald-400" : "text-neutral-400"
+              }`}
+            >
+              NSE {data?.marketOpen ? "OPEN" : "CLOSED"}
             </span>
           </div>
 
@@ -31,8 +35,8 @@ export function MarketPulseBar({ data, isLoading }: MarketPulseBarProps) {
             {isLoading || !data ? (
               Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="flex items-center gap-2">
-                  <Skeleton className="h-3 w-16 bg-zinc-800" />
-                  <Skeleton className="h-3 w-14 bg-zinc-800" />
+                  <Skeleton className="h-3 w-16 bg-neutral-800" />
+                  <Skeleton className="h-3 w-14 bg-neutral-800" />
                 </div>
               ))
             ) : (
@@ -43,10 +47,10 @@ export function MarketPulseBar({ data, isLoading }: MarketPulseBarProps) {
                     key={idx.id}
                     className="flex items-center gap-2 text-xs whitespace-nowrap"
                   >
-                    <span className="font-mono font-semibold text-zinc-400 tracking-tight text-[11px]">
+                    <span className="font-mono font-semibold text-neutral-400 tracking-tight text-[11px]">
                       {idx.label}
                     </span>
-                    <span className="font-mono font-semibold text-zinc-50">
+                    <span className="font-mono font-semibold text-white">
                       {idx.price.toLocaleString("en-IN", {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2,

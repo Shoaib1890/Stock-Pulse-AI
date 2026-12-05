@@ -127,18 +127,18 @@ export function AskCopilotDrawer({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="w-full sm:max-w-lg flex flex-col p-0 bg-white dark:bg-zinc-950 border-stone-200 dark:border-zinc-800"
+        className="w-full sm:max-w-lg flex flex-col p-0 bg-white dark:bg-[#090C10] border-neutral-200 dark:border-neutral-800"
       >
-        <SheetHeader className="px-5 py-4 border-b border-stone-200 dark:border-zinc-800 text-left">
+        <SheetHeader className="px-5 py-4 border-b border-neutral-200 dark:border-neutral-800 text-left">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-amber-500 flex items-center justify-center">
-              <Sparkles className="h-3.5 w-3.5 text-amber-400 dark:text-zinc-950" />
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
+              <Sparkles className="h-3.5 w-3.5 text-white" />
             </div>
             <div>
-              <SheetTitle className="text-base font-bold text-zinc-900 dark:text-white">
+              <SheetTitle className="text-base font-bold text-neutral-900 dark:text-white">
                 StockPulse Copilot
               </SheetTitle>
-              <SheetDescription className="text-xs text-zinc-500 dark:text-zinc-400">
+              <SheetDescription className="text-xs text-neutral-500 dark:text-neutral-400">
                 News-grounded AI Q&amp;A with live source citations
               </SheetDescription>
             </div>
@@ -149,15 +149,15 @@ export function AskCopilotDrawer({
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
           {exchanges.length === 0 ? (
             <div className="space-y-4 py-4">
-              <div className="rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-900/50 p-4">
-                <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
+              <div className="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/60 p-4">
+                <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
                   Ask anything about your tracked NSE holdings or today&apos;s
                   Indian market news. Every answer is retrieved from live RSS
                   headlines and cites its sources.
                 </p>
               </div>
               <div className="space-y-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
                   Suggested questions
                 </p>
                 {suggestions.map((s) => (
@@ -165,7 +165,7 @@ export function AskCopilotDrawer({
                     key={s}
                     type="button"
                     onClick={() => ask(s)}
-                    className="w-full text-left text-xs text-zinc-700 dark:text-zinc-200 bg-stone-50 dark:bg-zinc-900 hover:bg-amber-50 dark:hover:bg-amber-950/40 border border-stone-200 dark:border-zinc-800 hover:border-amber-400 dark:hover:border-amber-600 rounded-xl px-3.5 py-2.5 transition-colors"
+                    className="w-full text-left text-xs text-neutral-700 dark:text-neutral-200 bg-[#F7F9FA] dark:bg-[#11161C] hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-neutral-200 dark:border-neutral-800 hover:border-emerald-400 dark:hover:border-emerald-600 rounded-xl px-3.5 py-2.5 transition-colors"
                   >
                     {s}
                   </button>
@@ -177,55 +177,55 @@ export function AskCopilotDrawer({
               <div key={ex.id} className="space-y-3">
                 {/* User bubble */}
                 <div className="flex justify-end">
-                  <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-zinc-900 dark:bg-amber-500 text-white dark:text-zinc-950 font-medium px-3.5 py-2.5 text-xs sm:text-sm">
+                  <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-emerald-600 dark:bg-emerald-500 text-white dark:text-neutral-950 font-medium px-3.5 py-2.5 text-xs sm:text-sm">
                     {ex.question}
                   </div>
                 </div>
 
                 {/* Assistant response */}
-                <div className="rounded-2xl rounded-tl-sm bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 p-4 space-y-3">
+                <div className="rounded-2xl rounded-tl-sm bg-[#F7F9FA] dark:bg-[#11161C] border border-neutral-200 dark:border-neutral-800 p-4 space-y-3">
                   {ex.error ? (
                     <p className="text-xs text-rose-500">{ex.error}</p>
                   ) : ex.answer ? (
-                    <div className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-200 leading-relaxed whitespace-pre-wrap">
+                    <div className="text-xs sm:text-sm text-neutral-700 dark:text-neutral-200 leading-relaxed whitespace-pre-wrap">
                       {ex.answer}
                       {ex.streaming && (
-                        <span className="inline-block w-2 h-3.5 bg-amber-500 animate-pulse align-middle ml-1 rounded-sm" />
+                        <span className="inline-block w-2 h-3.5 bg-emerald-500 animate-pulse align-middle ml-1 rounded-sm" />
                       )}
                     </div>
                   ) : (
-                    <div className="flex items-center gap-2 text-xs text-zinc-400">
-                      <RefreshCw className="h-3.5 w-3.5 animate-spin text-amber-500" />
+                    <div className="flex items-center gap-2 text-xs text-neutral-400">
+                      <RefreshCw className="h-3.5 w-3.5 animate-spin text-emerald-500" />
                       Searching live feeds &amp; generating answer…
                     </div>
                   )}
 
                   {/* Cited Sources */}
                   {ex.sources.length > 0 && (
-                    <div className="pt-2.5 border-t border-stone-200/80 dark:border-zinc-800 space-y-1.5">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                    <div className="pt-2.5 border-t border-neutral-200/80 dark:border-neutral-800 space-y-1.5">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
                         Cited Live Sources ({ex.sources.length})
                       </p>
                       <div className="space-y-1.5">
                         {ex.sources.slice(0, 5).map((src) => (
                           <div
                             key={src.id}
-                            className="flex items-start justify-between gap-2 text-[11px] bg-white dark:bg-zinc-950 rounded-lg px-2.5 py-1.5 border border-stone-100 dark:border-zinc-800"
+                            className="flex items-start justify-between gap-2 text-[11px] bg-white dark:bg-[#0B0E11] rounded-lg px-2.5 py-1.5 border border-neutral-100 dark:border-neutral-800"
                           >
                             <div className="min-w-0 flex-1">
                               <a
                                 href={src.url || "#"}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="font-medium text-zinc-700 dark:text-zinc-200 hover:text-amber-700 dark:hover:text-amber-400 line-clamp-1"
+                                className="font-medium text-neutral-700 dark:text-neutral-200 hover:text-emerald-700 dark:hover:text-emerald-400 line-clamp-1"
                               >
-                                <span className="font-mono text-amber-600 dark:text-amber-400 mr-1">
+                                <span className="font-mono text-emerald-600 dark:text-emerald-400 mr-1">
                                   [{src.index}]
                                 </span>
                                 {src.title}
                               </a>
                               <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                                <span className="text-[10px] text-zinc-400">
+                                <span className="text-[10px] text-neutral-400">
                                   {src.source}
                                 </span>
                                 {src.stocks?.slice(0, 2).map((sym) => (
@@ -236,7 +236,7 @@ export function AskCopilotDrawer({
                                       onOpenChange(false);
                                       onSelectStock(sym);
                                     }}
-                                    className="text-[9px] px-1 py-0 h-3.5 font-mono cursor-pointer hover:border-amber-500"
+                                    className="text-[9px] px-1 py-0 h-3.5 font-mono cursor-pointer hover:border-emerald-500"
                                   >
                                     {sym}
                                   </Badge>
@@ -248,7 +248,7 @@ export function AskCopilotDrawer({
                                 href={src.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-zinc-400 hover:text-amber-600 shrink-0 mt-0.5"
+                                className="text-neutral-400 hover:text-emerald-600 shrink-0 mt-0.5"
                                 aria-label="Open source article"
                               >
                                 <ExternalLink className="h-3 w-3" />
@@ -267,7 +267,7 @@ export function AskCopilotDrawer({
         </div>
 
         {/* Input Footer */}
-        <div className="p-4 border-t border-stone-200 dark:border-zinc-800 bg-stone-50/80 dark:bg-zinc-900/60">
+        <div className="p-4 border-t border-neutral-200 dark:border-neutral-800 bg-[#F7F9FA] dark:bg-[#11161C]">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -279,7 +279,7 @@ export function AskCopilotDrawer({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about NSE stocks, earnings, or risks…"
-              className="text-sm bg-white dark:bg-zinc-950 border-stone-300 dark:border-zinc-700"
+              className="text-sm bg-white dark:bg-[#0B0E11] border-neutral-300 dark:border-neutral-700"
               disabled={isStreaming}
             />
             {isStreaming ? (
@@ -297,7 +297,7 @@ export function AskCopilotDrawer({
                 type="submit"
                 size="icon"
                 disabled={!input.trim()}
-                className="bg-zinc-900 hover:bg-zinc-800 dark:bg-amber-500 dark:hover:bg-amber-600 text-white dark:text-zinc-950 shrink-0"
+                className="bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white dark:text-neutral-950 shrink-0"
                 aria-label="Send question"
               >
                 <Send className="h-4 w-4" />

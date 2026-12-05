@@ -20,15 +20,15 @@ const SentimentBreakdown = ({
         {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
-            className="animate-pulse bg-white dark:bg-zinc-900 rounded-xl border border-stone-200 dark:border-zinc-800 p-4 space-y-2.5"
+            className="animate-pulse bg-white dark:bg-[#11161C] rounded-xl border border-neutral-200 dark:border-neutral-800 p-4 space-y-2.5"
           >
-            <div className="h-3.5 bg-stone-200 dark:bg-zinc-800 rounded w-full" />
-            <div className="h-3.5 bg-stone-200 dark:bg-zinc-800 rounded w-4/5" />
+            <div className="h-3.5 bg-neutral-200 dark:bg-neutral-800 rounded w-full" />
+            <div className="h-3.5 bg-neutral-200 dark:bg-neutral-800 rounded w-4/5" />
             <div className="flex items-center justify-between mt-3">
-              <div className="h-4 bg-stone-100 dark:bg-zinc-800 rounded-full w-16" />
-              <div className="h-3 bg-stone-100 dark:bg-zinc-800 rounded w-12" />
+              <div className="h-4 bg-neutral-100 dark:bg-neutral-800 rounded-full w-16" />
+              <div className="h-3 bg-neutral-100 dark:bg-neutral-800 rounded w-12" />
             </div>
-            <div className="h-3 bg-stone-100 dark:bg-zinc-800 rounded w-3/4" />
+            <div className="h-3 bg-neutral-100 dark:bg-neutral-800 rounded w-3/4" />
           </div>
         ))}
       </div>
@@ -64,8 +64,8 @@ const SentimentBreakdown = ({
             onClick={() => setFilter(pill.id)}
             className={`text-xs px-3 py-1 rounded-full border font-medium transition-colors ${
               filter === pill.id
-                ? "bg-zinc-900 dark:bg-amber-500 text-white dark:text-zinc-950 border-zinc-900 dark:border-amber-500"
-                : "bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-stone-200 dark:border-zinc-700 hover:border-amber-500"
+                ? "bg-emerald-600 dark:bg-emerald-500 text-white dark:text-neutral-950 border-emerald-600 dark:border-emerald-500"
+                : "bg-white dark:bg-[#11161C] text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:border-emerald-500"
             }`}
           >
             {pill.label} ({counts[pill.id]})
@@ -88,7 +88,7 @@ const SentimentBreakdown = ({
               key={`${item.headline}-${idx}`}
               className={`rounded-xl border p-4 flex flex-col gap-3 ${c.bg} ${c.border}`}
             >
-              <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug line-clamp-3 flex-1">
+              <p className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 leading-snug line-clamp-3 flex-1">
                 {item.headline}
               </p>
 
@@ -100,13 +100,13 @@ const SentimentBreakdown = ({
                   <Icon className="h-3.5 w-3.5" />
                   <span>{c.label}</span>
                 </span>
-                <span className="text-xs font-mono font-semibold text-zinc-600 dark:text-zinc-300 bg-white/85 dark:bg-zinc-900/70 px-2 py-0.5 rounded-full border border-stone-200 dark:border-zinc-700">
+                <span className="text-xs font-mono font-semibold text-neutral-600 dark:text-neutral-300 bg-white/85 dark:bg-neutral-900/70 px-2 py-0.5 rounded-full border border-neutral-200 dark:border-neutral-700">
                   {item.confidence}%
                 </span>
               </div>
 
               {item.reason && (
-                <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed border-t border-black/5 dark:border-white/10 pt-2.5">
+                <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed border-t border-black/5 dark:border-white/10 pt-2.5">
                   {item.reason}
                 </p>
               )}

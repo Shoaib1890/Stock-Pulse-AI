@@ -46,7 +46,7 @@ import SentimentBreakdown from "@/components/SentimentBreakdown";
 import type { NewsItem, SentimentSummaryItem } from "@/types/market";
 
 const NewsSkeleton = () => (
-  <div className="bg-white dark:bg-zinc-900 rounded-xl border border-stone-200 dark:border-zinc-800 border-l-4 border-l-stone-200 dark:border-l-zinc-700 p-5 space-y-3">
+  <div className="bg-white dark:bg-[#11161C] rounded-xl border border-neutral-200 dark:border-neutral-800 border-l-4 border-l-neutral-200 dark:border-l-neutral-700 p-5 space-y-3">
     <Skeleton className="h-4 w-full" />
     <Skeleton className="h-4 w-4/5" />
     <Skeleton className="h-3 w-2/3" />
@@ -69,13 +69,13 @@ const EmptyState = ({
   action?: React.ReactNode;
 }) => (
   <div className="col-span-full flex flex-col items-center justify-center py-14 text-center">
-    <div className="w-14 h-14 rounded-2xl bg-stone-100 dark:bg-zinc-800 flex items-center justify-center mb-4">
-      <Icon className="h-7 w-7 text-zinc-400" />
+    <div className="w-14 h-14 rounded-2xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center mb-4">
+      <Icon className="h-7 w-7 text-neutral-400" />
     </div>
-    <p className="font-semibold text-zinc-700 dark:text-zinc-200 mb-1">
+    <p className="font-semibold text-neutral-700 dark:text-neutral-200 mb-1">
       {title}
     </p>
-    <p className="text-sm text-zinc-400 max-w-xs">{description}</p>
+    <p className="text-sm text-neutral-400 max-w-xs">{description}</p>
     {action && <div className="mt-4">{action}</div>}
   </div>
 );
@@ -229,21 +229,21 @@ const Index = () => {
   const totalPositive = metrics.totalPnl >= 0;
 
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-[#F7F9FA] dark:bg-[#090C10] text-neutral-900 dark:text-neutral-100 flex flex-col">
       {/* Top Navbar */}
-      <nav className="sticky top-0 z-30 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border-b border-stone-200 dark:border-zinc-800">
+      <nav className="sticky top-0 z-30 bg-white/95 dark:bg-[#0B0E11]/95 backdrop-blur-md border-b border-neutral-200/90 dark:border-neutral-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-amber-500 flex items-center justify-center shadow-sm">
-                <BarChart3 className="h-4 w-4 text-amber-400 dark:text-zinc-950" />
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-sm">
+                <BarChart3 className="h-4 w-4 text-white" />
               </div>
-              <span className="font-bold text-zinc-950 dark:text-white text-base tracking-tight">
+              <span className="font-bold text-neutral-950 dark:text-white text-base tracking-tight">
                 StockPulse
               </span>
               <Badge
                 variant="outline"
-                className="text-[11px] font-mono border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 font-semibold"
+                className="text-[11px] font-mono border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 font-semibold"
               >
                 INDIA
               </Badge>
@@ -254,14 +254,14 @@ const Index = () => {
                 variant="outline"
                 size="sm"
                 onClick={() => setCopilotOpen(true)}
-                className="h-8 text-xs border-amber-300 dark:border-amber-800/80 bg-amber-50/80 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/80 font-medium"
+                className="h-8 text-xs border-emerald-200 dark:border-emerald-800/80 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 font-medium"
               >
                 <Sparkles className="h-3.5 w-3.5 sm:mr-1.5" />
                 <span className="hidden sm:inline">Ask AI</span>
               </Button>
 
               {/* Live / Connecting / Offline Status */}
-              <div className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-stone-100 dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800">
+              <div className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800">
                 {apiOffline ? (
                   <>
                     <WifiOff className="h-3 w-3 text-rose-500" />
@@ -271,15 +271,15 @@ const Index = () => {
                   </>
                 ) : isWakingUp ? (
                   <>
-                    <RefreshCw className="h-3 w-3 text-amber-500 animate-spin" />
-                    <span className="text-amber-600 dark:text-amber-400 font-medium hidden sm:inline">
+                    <RefreshCw className="h-3 w-3 text-emerald-600 animate-spin" />
+                    <span className="text-emerald-700 dark:text-emerald-400 font-medium hidden sm:inline">
                       Connecting
                     </span>
                   </>
                 ) : (
                   <>
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="text-zinc-700 dark:text-zinc-300 font-medium hidden sm:inline">
+                    <span className="text-neutral-700 dark:text-neutral-300 font-medium hidden sm:inline">
                       Live
                     </span>
                   </>
@@ -293,7 +293,7 @@ const Index = () => {
                 size="sm"
                 onClick={handleRefreshAll}
                 disabled={isRefreshingAny}
-                className="h-8 w-8 p-0 text-zinc-500 dark:text-zinc-400 hover:text-amber-600 dark:hover:text-amber-400"
+                className="h-8 w-8 p-0 text-neutral-500 dark:text-neutral-400 hover:text-emerald-600 dark:hover:text-emerald-400"
                 aria-label="Refresh market data"
                 title="Refresh live quotes & news"
               >
@@ -306,7 +306,7 @@ const Index = () => {
         </div>
       </nav>
 
-      {/* Carbon-Black Indian Market Benchmark Ticker Strip */}
+      {/* High-Contrast Indian Market Benchmark Ticker Strip */}
       <MarketPulseBar
         data={indicesQuery.data}
         isLoading={indicesQuery.isLoading}
@@ -314,8 +314,8 @@ const Index = () => {
 
       {/* Cold-start / Offline Notice Banner */}
       {apiOffline && (
-        <div className="bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-900">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3 text-xs text-amber-900 dark:text-amber-200">
+        <div className="bg-emerald-50 dark:bg-emerald-950/40 border-b border-emerald-200 dark:border-emerald-900">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3 text-xs text-emerald-900 dark:text-emerald-200">
             <span>
               Market data server is waking up or unreachable. Free cloud instances can take 20–40 seconds on first visit.
             </span>
@@ -323,7 +323,7 @@ const Index = () => {
               size="sm"
               variant="outline"
               onClick={handleRefreshAll}
-              className="h-7 text-xs border-amber-300 dark:border-amber-700 shrink-0"
+              className="h-7 text-xs border-emerald-300 dark:border-emerald-700 shrink-0"
             >
               Retry Now
             </Button>
@@ -336,23 +336,23 @@ const Index = () => {
         {/* Top Overview + Search Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Portfolio Overview Card */}
-          <div className="lg:col-span-2 bg-white dark:bg-zinc-900 rounded-2xl border border-stone-200 dark:border-zinc-800 p-5 flex flex-col justify-between gap-4 shadow-sm">
+          <div className="lg:col-span-2 bg-white dark:bg-[#11161C] rounded-2xl border border-neutral-200/90 dark:border-neutral-800 p-5 flex flex-col justify-between gap-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <BriefcaseBusiness className="h-4 w-4 text-amber-600 dark:text-amber-500" />
-                <span className="font-semibold text-zinc-900 dark:text-zinc-100 text-sm">
+                <BriefcaseBusiness className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <span className="font-semibold text-neutral-900 dark:text-neutral-100 text-sm">
                   Portfolio Overview
                 </span>
               </div>
               {portfolio.holdings.length > 0 && (
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="text-xs font-mono border-stone-200 dark:border-zinc-700">
+                  <Badge variant="outline" className="text-xs font-mono border-neutral-200 dark:border-neutral-700">
                     {portfolio.holdings.length}{" "}
                     {portfolio.holdings.length === 1 ? "holding" : "holdings"}
                   </Badge>
                   <Badge
                     variant="outline"
-                    className="text-xs font-mono text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-950/40"
+                    className="text-xs font-mono text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900 bg-emerald-50/70 dark:bg-emerald-950/40"
                   >
                     {metrics.gainers}↑ · {metrics.losers}↓
                   </Badge>
@@ -362,13 +362,13 @@ const Index = () => {
 
             {portfolio.holdings.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-8 text-center">
-                <div className="w-12 h-12 rounded-xl bg-stone-100 dark:bg-zinc-800 flex items-center justify-center mb-3">
-                  <BriefcaseBusiness className="h-6 w-6 text-zinc-400" />
+                <div className="w-12 h-12 rounded-xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center mb-3">
+                  <BriefcaseBusiness className="h-6 w-6 text-neutral-400" />
                 </div>
-                <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
                   No NSE stocks tracked yet
                 </p>
-                <p className="text-xs text-zinc-400 mt-1 mb-3">
+                <p className="text-xs text-neutral-400 mt-1 mb-3">
                   Search any NSE symbol on the right or load a sample NIFTY portfolio
                 </p>
                 <Button
@@ -384,19 +384,19 @@ const Index = () => {
             ) : (
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="bg-stone-50 dark:bg-zinc-950/70 rounded-xl p-3.5 border border-stone-200/80 dark:border-zinc-800/80">
-                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">
+                  <div className="bg-[#F7F9FA] dark:bg-[#0D1116] rounded-xl p-3.5 border border-neutral-200/80 dark:border-neutral-800/80">
+                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">
                       Current Value
                     </p>
                     <div className="flex items-center gap-1">
-                      <IndianRupee className="h-4 w-4 text-zinc-700 dark:text-zinc-300" />
-                      <span className="font-bold font-mono text-zinc-950 dark:text-white text-lg">
+                      <IndianRupee className="h-4 w-4 text-neutral-700 dark:text-neutral-300" />
+                      <span className="font-bold font-mono text-neutral-950 dark:text-white text-lg">
                         {metrics.totalValue.toLocaleString("en-IN", {
                           maximumFractionDigits: 0,
                         })}
                       </span>
                     </div>
-                    <p className="text-[11px] text-zinc-400 font-mono mt-0.5">
+                    <p className="text-[11px] text-neutral-400 font-mono mt-0.5">
                       Invested ₹
                       {metrics.totalInvested.toLocaleString("en-IN", {
                         maximumFractionDigits: 0,
@@ -411,7 +411,7 @@ const Index = () => {
                         : "bg-rose-50/70 dark:bg-rose-950/30 border-rose-200/80 dark:border-rose-900/60"
                     }`}
                   >
-                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">
+                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">
                       Today&apos;s P&amp;L
                     </p>
                     <div
@@ -445,8 +445,8 @@ const Index = () => {
                     </p>
                   </div>
 
-                  <div className="bg-stone-50 dark:bg-zinc-950/70 rounded-xl p-3.5 border border-stone-200/80 dark:border-zinc-800/80">
-                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">
+                  <div className="bg-[#F7F9FA] dark:bg-[#0D1116] rounded-xl p-3.5 border border-neutral-200/80 dark:border-neutral-800/80">
+                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">
                       Total Return
                     </p>
                     <span
@@ -477,7 +477,7 @@ const Index = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
                   <PortfolioAllocationChart data={metrics.sectorAllocation} />
                   {sentimentQuery.isFetching ? (
-                    <div className="rounded-xl border border-stone-200 dark:border-zinc-800 p-4 space-y-2.5">
+                    <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 p-4 space-y-2.5">
                       <Skeleton className="h-5 w-36" />
                       <Skeleton className="h-2.5 w-full rounded-full" />
                       <Skeleton className="h-3 w-48" />
@@ -489,8 +489,8 @@ const Index = () => {
                       counts={sentimentQuery.analysis.counts}
                     />
                   ) : (
-                    <div className="rounded-xl border border-dashed border-stone-300 dark:border-zinc-800 bg-stone-50/50 dark:bg-zinc-950/40 p-4 flex flex-col items-center justify-center gap-2 text-center">
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    <div className="rounded-xl border border-dashed border-neutral-300 dark:border-neutral-800 bg-[#F7F9FA] dark:bg-[#0D1116] p-4 flex flex-col items-center justify-center gap-2 text-center">
+                      <p className="text-xs text-neutral-500 dark:text-neutral-400">
                         {portfolioNewsItems.length > 0
                           ? `${portfolioNewsItems.length} portfolio headlines ready for AI scoring`
                           : "AI mood analyzes headlines matching your holdings"}
@@ -500,7 +500,7 @@ const Index = () => {
                         variant="outline"
                         disabled={portfolioNewsItems.length === 0}
                         onClick={() => setSentimentEnabled(true)}
-                        className="h-7 text-xs border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/50"
+                        className="h-7 text-xs border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50"
                       >
                         <Brain className="h-3.5 w-3.5 mr-1.5" />
                         Analyze Portfolio Mood
@@ -535,15 +535,15 @@ const Index = () => {
             if (val === "ai-sentiment") setSentimentEnabled(true);
           }}
         >
-          <TabsList className="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-xl p-1 h-auto gap-1 flex-wrap shadow-sm">
+          <TabsList className="bg-white dark:bg-[#11161C] border border-neutral-200/90 dark:border-neutral-800 rounded-xl p-1 h-auto gap-1 flex-wrap shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
             <TabsTrigger
               value="all-news"
-              className="rounded-lg text-sm data-[state=active]:bg-zinc-900 dark:data-[state=active]:bg-amber-500 data-[state=active]:text-white dark:data-[state=active]:text-zinc-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
+              className="rounded-lg text-sm data-[state=active]:bg-emerald-600 dark:data-[state=active]:bg-emerald-500 data-[state=active]:text-white dark:data-[state=active]:text-neutral-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
             >
               <Newspaper className="h-3.5 w-3.5 mr-1.5" />
               Market News
               {!marketNewsQuery.isLoading && newsTotal > 0 && (
-                <span className="ml-1.5 text-xs font-mono opacity-80">
+                <span className="ml-1.5 text-xs font-mono opacity-85">
                   ({allNews.length}/{newsTotal})
                 </span>
               )}
@@ -551,12 +551,12 @@ const Index = () => {
 
             <TabsTrigger
               value="portfolio-news"
-              className="rounded-lg text-sm data-[state=active]:bg-zinc-900 dark:data-[state=active]:bg-amber-500 data-[state=active]:text-white dark:data-[state=active]:text-zinc-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
+              className="rounded-lg text-sm data-[state=active]:bg-emerald-600 dark:data-[state=active]:bg-emerald-500 data-[state=active]:text-white dark:data-[state=active]:text-neutral-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
             >
               <Newspaper className="h-3.5 w-3.5 mr-1.5" />
               Portfolio News
               {portfolioNewsItems.length > 0 && (
-                <span className="ml-1.5 text-xs font-mono opacity-80">
+                <span className="ml-1.5 text-xs font-mono opacity-85">
                   ({portfolioNewsItems.length})
                 </span>
               )}
@@ -564,12 +564,12 @@ const Index = () => {
 
             <TabsTrigger
               value="portfolio"
-              className="rounded-lg text-sm data-[state=active]:bg-zinc-900 dark:data-[state=active]:bg-amber-500 data-[state=active]:text-white dark:data-[state=active]:text-zinc-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
+              className="rounded-lg text-sm data-[state=active]:bg-emerald-600 dark:data-[state=active]:bg-emerald-500 data-[state=active]:text-white dark:data-[state=active]:text-neutral-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
             >
               <BriefcaseBusiness className="h-3.5 w-3.5 mr-1.5" />
               My Portfolio
               {portfolio.holdings.length > 0 && (
-                <span className="ml-1.5 text-xs font-mono opacity-80">
+                <span className="ml-1.5 text-xs font-mono opacity-85">
                   ({portfolio.holdings.length})
                 </span>
               )}
@@ -577,12 +577,12 @@ const Index = () => {
 
             <TabsTrigger
               value="ai-sentiment"
-              className="rounded-lg text-sm data-[state=active]:bg-zinc-900 dark:data-[state=active]:bg-amber-500 data-[state=active]:text-white dark:data-[state=active]:text-zinc-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
+              className="rounded-lg text-sm data-[state=active]:bg-emerald-600 dark:data-[state=active]:bg-emerald-500 data-[state=active]:text-white dark:data-[state=active]:text-neutral-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
             >
               <Brain className="h-3.5 w-3.5 mr-1.5" />
               AI Sentiment
               {sentimentQuery.analysis && (
-                <span className="ml-1.5 text-xs font-mono opacity-80">
+                <span className="ml-1.5 text-xs font-mono opacity-85">
                   ({sentimentQuery.analysis.summary.length})
                 </span>
               )}
@@ -593,10 +593,10 @@ const Index = () => {
           <TabsContent value="all-news" className="mt-4 space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
-                <h2 className="font-bold text-zinc-950 dark:text-white">
+                <h2 className="font-bold text-neutral-950 dark:text-white">
                   Latest Indian Market News
                 </h2>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
                   {marketNewsQuery.isLoading
                     ? "Loading live RSS feeds…"
                     : `${allNews.length} of ${newsTotal} deduplicated articles · Click any ticker for live chart`}
@@ -604,18 +604,18 @@ const Index = () => {
               </div>
 
               <div className="relative w-full md:w-72">
-                <Search className="h-3.5 w-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="h-3.5 w-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <Input
                   value={newsSearch}
                   onChange={(e) => setNewsSearch(e.target.value)}
                   placeholder="Filter headlines or tickers…"
-                  className="pl-8 pr-8 h-9 text-xs bg-white dark:bg-zinc-900 border-stone-200 dark:border-zinc-800"
+                  className="pl-8 pr-8 h-9 text-xs bg-white dark:bg-[#11161C] border-neutral-200 dark:border-neutral-800"
                 />
                 {newsSearch && (
                   <button
                     type="button"
                     onClick={() => setNewsSearch("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
                     aria-label="Clear search"
                   >
                     <X className="h-3.5 w-3.5" />
@@ -633,8 +633,8 @@ const Index = () => {
                     onClick={() => setSourceFilter(src)}
                     className={`text-xs px-2.5 py-1 rounded-full border font-medium transition-colors ${
                       sourceFilter === src
-                        ? "bg-zinc-900 dark:bg-amber-500 text-white dark:text-zinc-950 border-zinc-900 dark:border-amber-500"
-                        : "bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-stone-200 dark:border-zinc-800 hover:border-amber-500"
+                        ? "bg-neutral-900 dark:bg-emerald-500 text-white dark:text-neutral-950 border-neutral-900 dark:border-emerald-500"
+                        : "bg-white dark:bg-[#11161C] text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-800 hover:border-emerald-500"
                     }`}
                   >
                     {src === "all" ? "All Sources" : src}
@@ -701,7 +701,7 @@ const Index = () => {
                     <Button
                       variant="outline"
                       onClick={() => marketNewsQuery.fetchNextPage()}
-                      className="border-stone-300 dark:border-zinc-700 hover:border-amber-500"
+                      className="border-neutral-300 dark:border-neutral-700 hover:border-emerald-500"
                     >
                       <ChevronDown className="h-4 w-4 mr-1.5" />
                       Load more ({Math.max(0, newsTotal - allNews.length)}{" "}
@@ -709,7 +709,7 @@ const Index = () => {
                     </Button>
                   )}
                 {!marketNewsQuery.hasNextPage && allNews.length > 0 && (
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-neutral-400">
                     All {newsTotal} articles loaded
                   </p>
                 )}
@@ -721,10 +721,10 @@ const Index = () => {
           <TabsContent value="portfolio-news" className="mt-4">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h2 className="font-bold text-zinc-950 dark:text-white">
+                <h2 className="font-bold text-neutral-950 dark:text-white">
                   Portfolio News
                 </h2>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
                   {portfolioNewsQuery.isLoading
                     ? "Searching full feed corpus…"
                     : portfolioNewsItems.length > 0
@@ -733,7 +733,7 @@ const Index = () => {
                 </p>
               </div>
               {portfolioNewsItems.length > 0 && (
-                <Badge variant="outline" className="text-xs font-mono border-stone-200 dark:border-zinc-700">
+                <Badge variant="outline" className="text-xs font-mono border-neutral-200 dark:border-neutral-700">
                   {portfolioNewsItems.length} found
                 </Badge>
               )}
@@ -773,10 +773,10 @@ const Index = () => {
           <TabsContent value="portfolio" className="mt-4">
             <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
               <div>
-                <h2 className="font-bold text-zinc-950 dark:text-white">
+                <h2 className="font-bold text-neutral-950 dark:text-white">
                   My Portfolio
                 </h2>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
                   Click any stock card for interactive 1D–1Y charts · Hover to edit quantity or avg price
                 </p>
               </div>
@@ -785,7 +785,7 @@ const Index = () => {
                   size="sm"
                   variant="ghost"
                   onClick={portfolio.resetStarter}
-                  className="h-8 text-xs text-zinc-500 hover:text-amber-600"
+                  className="h-8 text-xs text-neutral-500 hover:text-emerald-600"
                 >
                   <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
                   Reset Demo
@@ -829,10 +829,10 @@ const Index = () => {
           <TabsContent value="ai-sentiment" className="mt-4">
             <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
               <div>
-                <h2 className="font-bold text-zinc-950 dark:text-white">
+                <h2 className="font-bold text-neutral-950 dark:text-white">
                   AI Sentiment Analysis
                 </h2>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
                   {portfolioNewsQuery.isLoading || sentimentQuery.isLoading
                     ? "Scoring portfolio headlines with Groq…"
                     : sentimentQuery.analysis
@@ -891,8 +891,8 @@ const Index = () => {
       />
 
       {/* Footer */}
-      <footer className="mt-10 border-t border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 py-4">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+      <footer className="mt-10 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0B0E11] py-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
           <span>
             © {new Date().getFullYear()} StockPulse India · Live NSE Intelligence &amp; AI Copilot
           </span>

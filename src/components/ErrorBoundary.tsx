@@ -30,22 +30,22 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-stone-50 dark:bg-zinc-950 px-4">
-          <div className="max-w-md w-full bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 text-center space-y-4 shadow-sm">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-red-50 dark:bg-red-950/50 flex items-center justify-center">
-              <AlertTriangle className="h-6 w-6 text-red-500" />
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F9FA] dark:bg-[#090C10] px-4">
+          <div className="max-w-md w-full bg-white dark:bg-[#11161C] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-6 text-center space-y-4 shadow-sm">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-950/50 flex items-center justify-center">
+              <AlertTriangle className="h-6 w-6 text-rose-500" />
             </div>
             <div>
-              <h2 className="font-bold text-zinc-900 dark:text-zinc-100 text-lg">
+              <h2 className="font-bold text-neutral-900 dark:text-neutral-100 text-lg">
                 Something went wrong
               </h2>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+              <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
                 {this.state.message}
               </p>
             </div>
             <Button
               onClick={() => window.location.reload()}
-              className="bg-amber-600 hover:bg-amber-700 text-white"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white"
             >
               <RefreshCw className="h-4 w-4 mr-2" />
               Reload Dashboard
