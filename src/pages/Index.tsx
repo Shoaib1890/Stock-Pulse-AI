@@ -2,16 +2,21 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
+  ArrowDownRight,
+  ArrowUpRight,
   BarChart3,
   Brain,
   BriefcaseBusiness,
   ChevronDown,
   Compass,
+  IndianRupee,
+  LayoutGrid,
   Newspaper,
   RefreshCw,
   RotateCcw,
   Search,
   Sparkles,
+  TrendingDown,
   TrendingUp,
   WifiOff,
   X,
@@ -19,7 +24,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { analyzeSentiment } from "@/lib/api";
@@ -32,7 +36,7 @@ import {
   usePortfolioSentiment,
 } from "@/hooks/useMarketData";
 import { TickerMarquee } from "@/components/TickerMarquee";
-import { BentoShowcase } from "@/components/BentoShowcase";
+import { BentoShowcase, type AppView } from "@/components/BentoShowcase";
 import { QuickTour, type TourStep } from "@/components/QuickTour";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { StockSearchCombobox } from "@/components/StockSearchCombobox";
@@ -44,6 +48,13 @@ import PortfolioStock from "@/components/PortfolioStock";
 import SentimentIndicator from "@/components/SentimentIndicator";
 import SentimentBreakdown from "@/components/SentimentBreakdown";
 import type { NewsItem, SentimentSummaryItem } from "@/types/market";
+
+const NAV_VIEWS: { id: AppView; label: string; icon: React.ElementType }[] = [
+  { id: "overview", label: "Overview", icon: LayoutGrid },
+  { id: "markets", label: "Markets", icon: Newspaper },
+  { id: "portfolio", label: "Portfolio", icon: BriefcaseBusiness },
+  { id: "ai", label: "AI Studio", icon: Brain },
+];
 
 const NewsSkeleton = () => (
   <div className="bg-white/90 dark:bg-[#0F1620] rounded-2xl border border-sky-200/60 dark:border-neutral-800 border-l-4 border-l-sky-200 dark:border-l-neutral-700 p-5 space-y-3">
@@ -84,9 +95,12 @@ const Index = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  // --- interactive UI state ---
-  const [activeTab, setActiveTab] = useState("all-news");
+  // --- clean view navigation ---
+  const [activeView, setActiveView] = useState<AppView>("overview");
+  const [newsScope, setNewsScope] = useState<"all" | "portfolio">("all");
   const [sentimentEnabled, setSentimentEnabled] = useState(false);
+
+  // --- overlays & filters ---
   const [selectedSymbol, setSelectedSymbol] = useState<string | null>(null);
   const [copilotOpen, setCopilotOpen] = useState(false);
   const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
@@ -104,6 +118,12 @@ const Index = () => {
     const t = setTimeout(() => setDebouncedSearch(newsSearch.trim()), 280);
     return () => clearTimeout(t);
   }, [newsSearch]);
+
+  const navigateView = (view: AppView) => {
+    setActiveView(view);
+    if (view === "ai") setSentimentEnabled(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   // --- data hooks ---
   const healthQuery = useHealthCheck();
@@ -128,7 +148,7 @@ const Index = () => {
 
   const sentimentQuery = usePortfolioSentiment(
     portfolioHeadlines,
-    sentimentEnabled || activeTab === "ai-sentiment"
+    sentimentEnabled || activeView === "ai"
   );
 
   const allNews = useMemo(
@@ -153,7 +173,7 @@ const Index = () => {
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = marketNewsQuery;
 
   useEffect(() => {
-    if (!hasNextPage) return;
+    if (activeView !== "markets" || newsScope !== "all" || !hasNextPage) return;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
@@ -164,7 +184,7 @@ const Index = () => {
     );
     if (loadMoreRef.current) observer.observe(loadMoreRef.current);
     return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  }, [activeView, newsScope, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const handleAddStock = async (symbol: string, quantity = 1) => {
     try {
@@ -221,49 +241,43 @@ const Index = () => {
     setCopilotOpen(true);
   };
 
-  const scrollToWorkspace = (targetTab?: string) => {
-    if (targetTab) {
-      setActiveTab(targetTab);
-      if (targetTab === "ai-sentiment") setSentimentEnabled(true);
-    }
-    document
-      .getElementById("workspace-tabs")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
   const tourSteps: TourStep[] = useMemo(
     () => [
       {
-        targetId: "tour-portfolio",
+        targetId: "tour-spotlight",
         badge: "Step 1",
-        title: "Live NSE Portfolio Cockpit",
+        title: "Ask AI Anything from the Bento Spotlight",
         description:
-          "Tracks real-time NSE quotes (auto-refreshed via TanStack Query), Day's P&L, Total Return %, and a Recharts sector allocation donut.",
-      },
-      {
-        targetId: "tour-ai-brief",
-        badge: "Step 2",
-        title: "SSE-Streamed AI Daily Brief & Copilot",
-        description:
-          "Stream an executive daily brief grounded in live headlines, or ask free-form questions in the citation-backed RAG Copilot.",
-        actionLabel: "Open Ask AI Copilot",
+          "Type any question about Indian markets or your holdings directly here — StockPulse streams a grounded answer with clickable live source citations.",
+        actionLabel: "Try Ask AI Copilot",
         onAction: () => setCopilotOpen(true),
       },
       {
-        targetId: "tour-search",
-        badge: "Step 3",
-        title: "Search 65+ NSE Equities",
+        targetId: "tour-chart",
+        badge: "Step 2",
+        title: "Live NSE Interactive Charts (1D–1Y)",
         description:
-          "Instant NSE autocomplete (plus Yahoo NSE fallback), custom share quantity, and one-click watchlist additions.",
+          "Switch tickers right inside this tile or click 1D–1Y to open the full interactive Recharts drawer with 52-week range, volume, and stock-specific news.",
+        actionLabel: "Open TCS 1D–1Y Drawer",
+        onAction: () => setSelectedSymbol("TCS"),
       },
       {
-        targetId: "workspace-tabs",
-        badge: "Step 4",
-        title: "9 Financial Feeds, 1D–1Y Charts & Sentiment",
+        targetId: "tour-portfolio",
+        badge: "Step 3",
+        title: "Live Portfolio Cockpit & Sector Breakdown",
         description:
-          "Browse 200+ deduplicated Indian market articles, click any ticker chip or holding card for 1D–1Y Recharts charts, and view batched Groq sentiment.",
-        actionLabel: "Preview TCS 1D–1Y Live Chart",
-        onAction: () => setSelectedSymbol("TCS"),
+          "Tracks real NSE quotes, live Day's P&L, Total Return %, and sector allocation. Switch to the Portfolio view in the top pill bar to add or edit holdings.",
+        actionLabel: "Go to Portfolio View",
+        onAction: () => navigateView("portfolio"),
+      },
+      {
+        targetId: "tour-wire",
+        badge: "Step 4",
+        title: "9 Financial Feeds & Dedicated AI Studio",
+        description:
+          "Click Markets for all 200+ searchable articles, or AI Studio for the SSE-streamed Daily Portfolio Brief and Groq sentiment scoring.",
+        actionLabel: "Go to AI Studio",
+        onAction: () => navigateView("ai"),
       },
     ],
     []
@@ -280,16 +294,18 @@ const Index = () => {
     indicesQuery.isFetching;
 
   const { metrics } = portfolio;
+  const dayPositive = metrics.dayPnl >= 0;
+  const totalPositive = metrics.totalPnl >= 0;
 
   return (
     <div className="min-h-screen bg-fintech-canvas text-neutral-900 dark:text-neutral-100 flex flex-col">
-      {/* Floating Dynamic-Island Glass Pill Navbar */}
+      {/* Floating Dynamic-Island Glass Pill Navbar (True View Switcher) */}
       <header className="sticky top-3 z-40 px-4 sm:px-6 pointer-events-none">
-        <nav className="pointer-events-auto max-w-4xl mx-auto rounded-full bg-white/80 dark:bg-[#0D141F]/85 backdrop-blur-xl border border-sky-200/80 dark:border-sky-900/60 shadow-[0_10px_34px_-10px_rgba(2,132,199,0.22)] dark:shadow-[0_12px_36px_-10px_rgba(0,0,0,0.7)] px-3 sm:px-4 h-13 py-1.5 flex items-center justify-between gap-2">
+        <nav className="pointer-events-auto max-w-4xl mx-auto rounded-full bg-white/85 dark:bg-[#0D141F]/90 backdrop-blur-xl border border-sky-200/80 dark:border-sky-900/60 shadow-[0_10px_34px_-10px_rgba(2,132,199,0.22)] dark:shadow-[0_12px_36px_-10px_rgba(0,0,0,0.7)] px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2">
           {/* Brand Pill */}
           <button
             type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            onClick={() => navigateView("overview")}
             className="flex items-center gap-2 pl-0.5 pr-1 shrink-0"
           >
             <div className="w-7 h-7 rounded-full bg-gradient-to-br from-sky-600 to-cyan-500 flex items-center justify-center shadow-sm">
@@ -298,44 +314,27 @@ const Index = () => {
             <span className="font-extrabold text-neutral-950 dark:text-white text-sm tracking-tight">
               StockPulse
             </span>
-            <Badge
-              variant="outline"
-              className="hidden sm:inline-flex text-[9px] font-mono px-1.5 py-0 h-4 border-sky-200 dark:border-sky-800 text-sky-700 dark:text-sky-300 bg-sky-50/90 dark:bg-sky-950/60 font-semibold"
-            >
-              IN
-            </Badge>
           </button>
 
-          {/* Center Segmented Nav */}
-          <div className="hidden md:flex items-center gap-0.5 bg-sky-50/80 dark:bg-neutral-900/90 rounded-full p-1 border border-sky-100 dark:border-neutral-800 text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="px-3 py-1 rounded-full text-neutral-700 dark:text-neutral-200 hover:bg-white dark:hover:bg-neutral-800 hover:text-sky-700 dark:hover:text-sky-400 transition-all"
-            >
-              Overview
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToWorkspace("all-news")}
-              className="px-3 py-1 rounded-full text-neutral-600 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800 hover:text-sky-700 dark:hover:text-sky-400 transition-all"
-            >
-              News
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToWorkspace("portfolio")}
-              className="px-3 py-1 rounded-full text-neutral-600 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800 hover:text-sky-700 dark:hover:text-sky-400 transition-all"
-            >
-              Portfolio
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToWorkspace("ai-sentiment")}
-              className="px-3 py-1 rounded-full text-neutral-600 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800 hover:text-sky-700 dark:hover:text-sky-400 transition-all"
-            >
-              Sentiment
-            </button>
+          {/* Center Segmented View Switcher */}
+          <div className="hidden md:flex items-center gap-0.5 bg-sky-50/90 dark:bg-neutral-900/90 rounded-full p-1 border border-sky-100 dark:border-neutral-800 text-xs font-semibold">
+            {NAV_VIEWS.map((v) => {
+              const active = activeView === v.id;
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => navigateView(v.id)}
+                  className={`px-3.5 py-1 rounded-full transition-all ${
+                    active
+                      ? "bg-sky-600 dark:bg-sky-500 text-white dark:text-neutral-950 shadow-xs"
+                      : "text-neutral-600 dark:text-neutral-300 hover:text-sky-700 dark:hover:text-sky-400"
+                  }`}
+                >
+                  {v.label}
+                </button>
+              );
+            })}
           </div>
 
           {/* Right Pill Controls */}
@@ -343,7 +342,10 @@ const Index = () => {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setTourOpen(true)}
+              onClick={() => {
+                if (activeView !== "overview") navigateView("overview");
+                setTimeout(() => setTourOpen(true), 120);
+              }}
               className="h-7 px-2 rounded-full text-xs text-neutral-600 dark:text-neutral-300 hover:text-sky-700 dark:hover:text-sky-400"
               title="Take a 15-second guided tour"
             >
@@ -393,9 +395,30 @@ const Index = () => {
             </Button>
           </div>
         </nav>
+
+        {/* Mobile View Switcher Pills */}
+        <div className="pointer-events-auto md:hidden mt-2 max-w-md mx-auto flex items-center justify-center gap-1 bg-white/85 dark:bg-[#0D141F]/90 backdrop-blur-xl rounded-full p-1 border border-sky-200/80 dark:border-sky-900/60 shadow-sm">
+          {NAV_VIEWS.map((v) => {
+            const active = activeView === v.id;
+            return (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => navigateView(v.id)}
+                className={`flex-1 py-1.5 rounded-full text-[11px] font-semibold transition-all ${
+                  active
+                    ? "bg-sky-600 dark:bg-sky-500 text-white dark:text-neutral-950"
+                    : "text-neutral-600 dark:text-neutral-300"
+                }`}
+              >
+                {v.label}
+              </button>
+            );
+          })}
+        </div>
       </header>
 
-      {/* Infinite Live Scrolling NSE Marquee */}
+      {/* Live Scrolling NSE Ticker Ribbon */}
       <div className="mt-5">
         <TickerMarquee
           indices={indicesQuery.data}
@@ -423,122 +446,99 @@ const Index = () => {
         </div>
       )}
 
-      {/* Asymmetric Interlocking Bento OS Showcase */}
-      <BentoShowcase
-        indices={indicesQuery.data}
-        loadingIndices={indicesQuery.isLoading}
-        holdings={portfolio.holdings}
-        metrics={metrics}
-        latestNews={allNews}
-        loadingNews={marketNewsQuery.isLoading}
-        newsTotal={newsTotal}
-        sentiment={sentimentQuery.analysis}
-        loadingSentiment={sentimentQuery.isFetching}
-        portfolioNewsCount={portfolioNewsItems.length}
-        onAskQuestion={handleAskFromSpotlight}
-        onSelectStock={setSelectedSymbol}
-        onJumpToTab={scrollToWorkspace}
-        onStartTour={() => setTourOpen(true)}
-        onEnableSentiment={() => setSentimentEnabled(true)}
-      />
+      {/* ACTIVE VIEW CONTENT (Clean, focused, zero duplication!) */}
+      <main className="flex-1">
+        {/* VIEW 1: OVERVIEW (Spacious 4-tile Bento — fits cleanly with breathing room) */}
+        {activeView === "overview" && (
+          <BentoShowcase
+            indices={indicesQuery.data}
+            holdings={portfolio.holdings}
+            metrics={metrics}
+            latestNews={allNews}
+            loadingNews={marketNewsQuery.isLoading}
+            newsTotal={newsTotal}
+            onAskQuestion={handleAskFromSpotlight}
+            onSelectStock={setSelectedSymbol}
+            onNavigateView={navigateView}
+            onStartTour={() => setTourOpen(true)}
+          />
+        )}
 
-      {/* Streamlined Workspace Below Bento */}
-      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-6 flex-1">
-        {/* Action Bento Row: AI Daily Brief (8 cols) + Track NSE Stock (4 cols) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          <div id="tour-ai-brief" className="lg:col-span-8">
-            <AiBriefCard
-              holdings={portfolio.holdings}
-              headlines={portfolioNewsItems.length > 0 ? portfolioNewsItems : allNews}
-              onOpenCopilot={() => setCopilotOpen(true)}
-            />
-          </div>
-          <div id="tour-search" className="lg:col-span-4">
-            <StockSearchCombobox
-              trackedSymbols={portfolio.symbols}
-              addingSymbol={portfolio.addingSymbol}
-              onAddStock={handleAddStock}
-            />
-          </div>
-        </div>
+        {/* VIEW 2: MARKETS (Benchmarks + Dedicated News Explorer) */}
+        {activeView === "markets" && (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
+            {/* Benchmarks Header Row */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              {indicesQuery.isLoading || !indicesQuery.data
+                ? Array.from({ length: 4 }).map((_, i) => (
+                    <Skeleton key={i} className="h-24 rounded-2xl" />
+                  ))
+                : indicesQuery.data.indices.map((idx) => {
+                    const up = idx.change >= 0;
+                    return (
+                      <div
+                        key={idx.id}
+                        className="rounded-2xl bg-white/90 dark:bg-[#0F1620]/95 backdrop-blur-xl border border-sky-200/80 dark:border-sky-900/50 p-4 shadow-sm"
+                      >
+                        <p className="text-[11px] font-mono font-semibold text-neutral-500 dark:text-neutral-400">
+                          {idx.label}
+                        </p>
+                        <p className="text-xl font-bold font-mono text-neutral-950 dark:text-white mt-1">
+                          {idx.price.toLocaleString("en-IN", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}
+                        </p>
+                        <span
+                          className={`inline-flex items-center gap-0.5 text-xs font-mono font-semibold mt-1 ${
+                            up
+                              ? "text-emerald-600 dark:text-emerald-400"
+                              : "text-rose-600 dark:text-rose-400"
+                          }`}
+                        >
+                          {up ? (
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          ) : (
+                            <ArrowDownRight className="h-3.5 w-3.5" />
+                          )}
+                          {up ? "+" : ""}
+                          {idx.changePercent.toFixed(2)}%
+                        </span>
+                      </div>
+                    );
+                  })}
+            </div>
 
-        {/* Workspace Tabs */}
-        <div id="workspace-tabs" className="scroll-mt-20">
-          <Tabs
-            value={activeTab}
-            onValueChange={(val) => {
-              setActiveTab(val);
-              if (val === "ai-sentiment") setSentimentEnabled(true);
-            }}
-          >
-            <TabsList className="bg-white/85 dark:bg-[#0F1620] backdrop-blur-sm border border-sky-200/70 dark:border-neutral-800 rounded-2xl p-1 h-auto gap-1 flex-wrap shadow-sm">
-              <TabsTrigger
-                value="all-news"
-                className="rounded-xl text-sm data-[state=active]:bg-sky-600 dark:data-[state=active]:bg-sky-500 data-[state=active]:text-white dark:data-[state=active]:text-neutral-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
-              >
-                <Newspaper className="h-3.5 w-3.5 mr-1.5" />
-                Market News
-                {!marketNewsQuery.isLoading && newsTotal > 0 && (
-                  <span className="ml-1.5 text-xs font-mono opacity-85">
-                    ({allNews.length}/{newsTotal})
-                  </span>
-                )}
-              </TabsTrigger>
-
-              <TabsTrigger
-                value="portfolio-news"
-                className="rounded-xl text-sm data-[state=active]:bg-sky-600 dark:data-[state=active]:bg-sky-500 data-[state=active]:text-white dark:data-[state=active]:text-neutral-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
-              >
-                <Newspaper className="h-3.5 w-3.5 mr-1.5" />
-                Portfolio News
-                {portfolioNewsItems.length > 0 && (
-                  <span className="ml-1.5 text-xs font-mono opacity-85">
-                    ({portfolioNewsItems.length})
-                  </span>
-                )}
-              </TabsTrigger>
-
-              <TabsTrigger
-                value="portfolio"
-                className="rounded-xl text-sm data-[state=active]:bg-sky-600 dark:data-[state=active]:bg-sky-500 data-[state=active]:text-white dark:data-[state=active]:text-neutral-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
-              >
-                <BriefcaseBusiness className="h-3.5 w-3.5 mr-1.5" />
-                My Portfolio
-                {portfolio.holdings.length > 0 && (
-                  <span className="ml-1.5 text-xs font-mono opacity-85">
-                    ({portfolio.holdings.length})
-                  </span>
-                )}
-              </TabsTrigger>
-
-              <TabsTrigger
-                value="ai-sentiment"
-                className="rounded-xl text-sm data-[state=active]:bg-sky-600 dark:data-[state=active]:bg-sky-500 data-[state=active]:text-white dark:data-[state=active]:text-neutral-950 data-[state=active]:font-semibold data-[state=active]:shadow-sm"
-              >
-                <Brain className="h-3.5 w-3.5 mr-1.5" />
-                AI Sentiment
-                {sentimentQuery.analysis && (
-                  <span className="ml-1.5 text-xs font-mono opacity-85">
-                    ({sentimentQuery.analysis.summary.length})
-                  </span>
-                )}
-              </TabsTrigger>
-            </TabsList>
-
-            {/* Tab 1: Market News */}
-            <TabsContent value="all-news" className="mt-4 space-y-4">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div>
-                  <h2 className="font-bold text-neutral-950 dark:text-white">
-                    Latest Indian Market News
-                  </h2>
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                    {marketNewsQuery.isLoading
-                      ? "Loading live RSS feeds…"
-                      : `${allNews.length} of ${newsTotal} deduplicated articles · Click any ticker for live chart`}
-                  </p>
+            {/* News Controls Bar */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <div className="inline-flex bg-white/90 dark:bg-[#0F1620] p-1 rounded-xl border border-sky-200/70 dark:border-neutral-800">
+                  <button
+                    type="button"
+                    onClick={() => setNewsScope("all")}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                      newsScope === "all"
+                        ? "bg-sky-600 dark:bg-sky-500 text-white dark:text-neutral-950"
+                        : "text-neutral-600 dark:text-neutral-300"
+                    }`}
+                  >
+                    All Market News ({newsTotal || allNews.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNewsScope("portfolio")}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                      newsScope === "portfolio"
+                        ? "bg-sky-600 dark:bg-sky-500 text-white dark:text-neutral-950"
+                        : "text-neutral-600 dark:text-neutral-300"
+                    }`}
+                  >
+                    My Holdings ({portfolioNewsItems.length})
+                  </button>
                 </div>
+              </div>
 
+              {newsScope === "all" && (
                 <div className="relative w-full md:w-72">
                   <Search className="h-3.5 w-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <Input
@@ -558,123 +558,97 @@ const Index = () => {
                     </button>
                   )}
                 </div>
-              </div>
-
-              {availableSources.length > 0 && (
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {["all", ...availableSources].map((src) => (
-                    <button
-                      key={src}
-                      type="button"
-                      onClick={() => setSourceFilter(src)}
-                      className={`text-xs px-2.5 py-1 rounded-full border font-medium transition-colors ${
-                        sourceFilter === src
-                          ? "bg-neutral-900 dark:bg-sky-500 text-white dark:text-neutral-950 border-neutral-900 dark:border-sky-500"
-                          : "bg-white/90 dark:bg-[#0F1620] text-neutral-600 dark:text-neutral-300 border-sky-200/70 dark:border-neutral-800 hover:border-sky-500"
-                      }`}
-                    >
-                      {src === "all" ? "All Sources" : src}
-                    </button>
-                  ))}
-                </div>
               )}
+            </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {marketNewsQuery.isLoading ? (
-                  Array.from({ length: 6 }).map((_, i) => <NewsSkeleton key={i} />)
-                ) : allNews.length === 0 ? (
-                  <EmptyState
-                    icon={AlertCircle}
-                    title="No matching articles"
-                    description={
-                      debouncedSearch || sourceFilter !== "all"
-                        ? "Try clearing your search or selecting another news source."
-                        : "Could not load market news. Check your connection or try refreshing."
-                    }
-                    action={
-                      (debouncedSearch || sourceFilter !== "all") && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setNewsSearch("");
-                            setSourceFilter("all");
-                          }}
-                        >
-                          Reset Filters
-                        </Button>
-                      )
-                    }
-                  />
-                ) : (
-                  allNews.map((item) => (
-                    <NewsCard
-                      key={item.id}
-                      news={enrichWithSentiment(item)}
-                      showStocks
-                      onSelectStock={setSelectedSymbol}
-                      onAnalyzeHeadline={handleScoreSingleHeadline}
-                      isAnalyzing={scoringHeadline === item.title}
+            {/* Source Filter Pills */}
+            {newsScope === "all" && availableSources.length > 0 && (
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {["all", ...availableSources].map((src) => (
+                  <button
+                    key={src}
+                    type="button"
+                    onClick={() => setSourceFilter(src)}
+                    className={`text-xs px-2.5 py-1 rounded-full border font-medium transition-colors ${
+                      sourceFilter === src
+                        ? "bg-neutral-900 dark:bg-sky-500 text-white dark:text-neutral-950 border-neutral-900 dark:border-sky-500"
+                        : "bg-white/90 dark:bg-[#0F1620] text-neutral-600 dark:text-neutral-300 border-sky-200/70 dark:border-neutral-800 hover:border-sky-500"
+                    }`}
+                  >
+                    {src === "all" ? "All Sources" : src}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* News Grid */}
+            {newsScope === "all" ? (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {marketNewsQuery.isLoading ? (
+                    Array.from({ length: 6 }).map((_, i) => <NewsSkeleton key={i} />)
+                  ) : allNews.length === 0 ? (
+                    <EmptyState
+                      icon={AlertCircle}
+                      title="No matching articles"
+                      description="Try clearing your search or selecting another news source."
+                      action={
+                        (debouncedSearch || sourceFilter !== "all") && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setNewsSearch("");
+                              setSourceFilter("all");
+                            }}
+                          >
+                            Reset Filters
+                          </Button>
+                        )
+                      }
                     />
-                  ))
-                )}
-              </div>
-
-              {!marketNewsQuery.isLoading && (
-                <div
-                  ref={loadMoreRef}
-                  className="mt-6 flex flex-col items-center gap-3"
-                >
-                  {marketNewsQuery.isFetchingNextPage && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-                      {Array.from({ length: 4 }).map((_, i) => (
-                        <NewsSkeleton key={`more-${i}`} />
-                      ))}
-                    </div>
+                  ) : (
+                    allNews.map((item) => (
+                      <NewsCard
+                        key={item.id}
+                        news={enrichWithSentiment(item)}
+                        showStocks
+                        onSelectStock={setSelectedSymbol}
+                        onAnalyzeHeadline={handleScoreSingleHeadline}
+                        isAnalyzing={scoringHeadline === item.title}
+                      />
+                    ))
                   )}
-                  {marketNewsQuery.hasNextPage &&
-                    !marketNewsQuery.isFetchingNextPage && (
-                      <Button
-                        variant="outline"
-                        onClick={() => marketNewsQuery.fetchNextPage()}
-                        className="rounded-xl border-sky-200 dark:border-neutral-700 hover:border-sky-500 bg-white/80 dark:bg-[#0F1620]"
-                      >
-                        <ChevronDown className="h-4 w-4 mr-1.5" />
-                        Load more ({Math.max(0, newsTotal - allNews.length)}{" "}
-                        remaining)
-                      </Button>
+                </div>
+
+                {!marketNewsQuery.isLoading && (
+                  <div
+                    ref={loadMoreRef}
+                    className="mt-6 flex flex-col items-center gap-3"
+                  >
+                    {marketNewsQuery.isFetchingNextPage && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                        {Array.from({ length: 4 }).map((_, i) => (
+                          <NewsSkeleton key={`more-${i}`} />
+                        ))}
+                      </div>
                     )}
-                  {!marketNewsQuery.hasNextPage && allNews.length > 0 && (
-                    <p className="text-xs text-neutral-400">
-                      All {newsTotal} articles loaded
-                    </p>
-                  )}
-                </div>
-              )}
-            </TabsContent>
-
-            {/* Tab 2: Portfolio News */}
-            <TabsContent value="portfolio-news" className="mt-4">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h2 className="font-bold text-neutral-950 dark:text-white">
-                    Portfolio News
-                  </h2>
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                    {portfolioNewsQuery.isLoading
-                      ? "Searching full feed corpus…"
-                      : portfolioNewsItems.length > 0
-                        ? `${portfolioNewsItems.length} articles matched across your holdings`
-                        : "Articles related to your tracked NSE holdings"}
-                  </p>
-                </div>
-                {portfolioNewsItems.length > 0 && (
-                  <Badge variant="outline" className="text-xs font-mono border-sky-200 dark:border-neutral-700">
-                    {portfolioNewsItems.length} found
-                  </Badge>
+                    {marketNewsQuery.hasNextPage &&
+                      !marketNewsQuery.isFetchingNextPage && (
+                        <Button
+                          variant="outline"
+                          onClick={() => marketNewsQuery.fetchNextPage()}
+                          className="rounded-xl border-sky-200 dark:border-neutral-700 hover:border-sky-500 bg-white/80 dark:bg-[#0F1620]"
+                        >
+                          <ChevronDown className="h-4 w-4 mr-1.5" />
+                          Load more ({Math.max(0, newsTotal - allNews.length)}{" "}
+                          remaining)
+                        </Button>
+                      )}
+                  </div>
                 )}
-              </div>
-
+              </>
+            ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {portfolioNewsQuery.isLoading ? (
                   Array.from({ length: 4 }).map((_, i) => <NewsSkeleton key={i} />)
@@ -682,7 +656,16 @@ const Index = () => {
                   <EmptyState
                     icon={BriefcaseBusiness}
                     title="No portfolio stocks"
-                    description="Add NSE stocks to your watchlist to filter relevant coverage here."
+                    description="Add NSE stocks in the Portfolio view to filter relevant news here."
+                    action={
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => navigateView("portfolio")}
+                      >
+                        Go to Portfolio
+                      </Button>
+                    }
                   />
                 ) : portfolioNewsItems.length === 0 ? (
                   <EmptyState
@@ -703,79 +686,200 @@ const Index = () => {
                   ))
                 )}
               </div>
-            </TabsContent>
+            )}
+          </div>
+        )}
 
-            {/* Tab 3: My Portfolio */}
-            <TabsContent value="portfolio" className="mt-4">
-              <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
-                <div>
-                  <h2 className="font-bold text-neutral-950 dark:text-white">
-                    My Portfolio
-                  </h2>
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                    Click any stock card for interactive 1D–1Y charts · Hover to edit quantity or avg price
-                  </p>
+        {/* VIEW 3: PORTFOLIO (Watchlist Manager + Live Sparkline Cards) */}
+        {activeView === "portfolio" && (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+              {/* Portfolio KPI Summary */}
+              <div className="lg:col-span-7 rounded-[24px] bg-white/90 dark:bg-[#0F1620]/95 backdrop-blur-xl border border-sky-200/80 dark:border-sky-900/50 p-6 flex flex-col justify-between gap-5 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="font-bold text-lg text-neutral-950 dark:text-white">
+                      My NSE Portfolio
+                    </h2>
+                    <p className="text-xs text-neutral-400 mt-0.5">
+                      Click any holding card for 1D–1Y live charts · Hover to edit quantity or avg price
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={portfolio.resetStarter}
+                    className="h-8 text-xs text-neutral-500 hover:text-sky-600"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
+                    Reset Demo
+                  </Button>
                 </div>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={portfolio.resetStarter}
-                  className="h-8 text-xs text-neutral-500 hover:text-sky-600"
-                >
-                  <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
-                  Reset Demo
-                </Button>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="bg-sky-50/50 dark:bg-[#090D12] rounded-2xl p-4 border border-sky-100/90 dark:border-neutral-800">
+                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">
+                      Current Value
+                    </p>
+                    <div className="flex items-center gap-1">
+                      <IndianRupee className="h-4 w-4 text-neutral-700 dark:text-neutral-300" />
+                      <span className="font-bold font-mono text-neutral-950 dark:text-white text-xl">
+                        {metrics.totalValue.toLocaleString("en-IN", {
+                          maximumFractionDigits: 0,
+                        })}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400 font-mono mt-1">
+                      Invested ₹
+                      {metrics.totalInvested.toLocaleString("en-IN", {
+                        maximumFractionDigits: 0,
+                      })}
+                    </p>
+                  </div>
+
+                  <div
+                    className={`rounded-2xl p-4 border ${
+                      dayPositive
+                        ? "bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200/80 dark:border-emerald-900/60"
+                        : "bg-rose-50/70 dark:bg-rose-950/30 border-rose-200/80 dark:border-rose-900/60"
+                    }`}
+                  >
+                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">
+                      Today&apos;s P&amp;L
+                    </p>
+                    <div
+                      className={`flex items-center gap-1 font-bold font-mono text-xl ${
+                        dayPositive
+                          ? "text-emerald-700 dark:text-emerald-400"
+                          : "text-rose-600 dark:text-rose-400"
+                      }`}
+                    >
+                      {dayPositive ? (
+                        <TrendingUp className="h-4 w-4" />
+                      ) : (
+                        <TrendingDown className="h-4 w-4" />
+                      )}
+                      <span>
+                        {dayPositive ? "+" : "-"}₹
+                        {Math.abs(metrics.dayPnl).toLocaleString("en-IN", {
+                          maximumFractionDigits: 0,
+                        })}
+                      </span>
+                    </div>
+                    <p
+                      className={`text-[11px] font-mono mt-1 ${
+                        dayPositive
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-rose-500"
+                      }`}
+                    >
+                      {dayPositive ? "+" : ""}
+                      {metrics.dayPnlPercent.toFixed(2)}% today
+                    </p>
+                  </div>
+
+                  <div className="bg-sky-50/50 dark:bg-[#090D12] rounded-2xl p-4 border border-sky-100/90 dark:border-neutral-800">
+                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">
+                      Total Return
+                    </p>
+                    <span
+                      className={`font-bold font-mono text-xl ${
+                        totalPositive
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-rose-600 dark:text-rose-400"
+                      }`}
+                    >
+                      {totalPositive ? "+" : "-"}₹
+                      {Math.abs(metrics.totalPnl).toLocaleString("en-IN", {
+                        maximumFractionDigits: 0,
+                      })}
+                    </span>
+                    <p
+                      className={`text-[11px] font-mono mt-1 ${
+                        totalPositive
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-rose-500"
+                      }`}
+                    >
+                      {totalPositive ? "+" : ""}
+                      {metrics.totalPnlPercent.toFixed(2)}% overall
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              {portfolio.holdings.length === 0 ? (
-                <EmptyState
-                  icon={TrendingUp}
-                  title="Your portfolio is empty"
-                  description="Search any NSE ticker above to start tracking live prices, P&L, and AI sentiment."
-                  action={
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={portfolio.resetStarter}
-                    >
-                      Load Starter Watchlist
-                    </Button>
-                  }
+              {/* Search & Track NSE Stock */}
+              <div className="lg:col-span-5">
+                <StockSearchCombobox
+                  trackedSymbols={portfolio.symbols}
+                  addingSymbol={portfolio.addingSymbol}
+                  onAddStock={handleAddStock}
                 />
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {portfolio.holdings.map((stock) => (
-                    <PortfolioStock
-                      key={stock.symbol}
-                      stock={stock}
-                      onSelect={() => setSelectedSymbol(stock.symbol)}
-                      onRemove={() => handleRemoveStock(stock.symbol)}
-                      onUpdate={(patch) =>
-                        portfolio.updateHolding(stock.symbol, patch)
-                      }
-                    />
-                  ))}
-                </div>
-              )}
-            </TabsContent>
+              </div>
+            </div>
 
-            {/* Tab 4: AI Sentiment */}
-            <TabsContent value="ai-sentiment" className="mt-4">
-              <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
+            {portfolio.holdings.length === 0 ? (
+              <EmptyState
+                icon={TrendingUp}
+                title="Your portfolio is empty"
+                description="Search any NSE ticker above to start tracking live prices, sparklines, and P&L."
+                action={
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={portfolio.resetStarter}
+                  >
+                    Load Starter Watchlist
+                  </Button>
+                }
+              />
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {portfolio.holdings.map((stock) => (
+                  <PortfolioStock
+                    key={stock.symbol}
+                    stock={stock}
+                    onSelect={() => setSelectedSymbol(stock.symbol)}
+                    onRemove={() => handleRemoveStock(stock.symbol)}
+                    onUpdate={(patch) =>
+                      portfolio.updateHolding(stock.symbol, patch)
+                    }
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* VIEW 4: AI STUDIO (Streamed Daily Brief + Structured Sentiment Breakdown) */}
+        {activeView === "ai" && (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
+            <AiBriefCard
+              holdings={portfolio.holdings}
+              headlines={portfolioNewsItems.length > 0 ? portfolioNewsItems : allNews}
+              onOpenCopilot={() => setCopilotOpen(true)}
+            />
+
+            <div className="rounded-[24px] bg-white/90 dark:bg-[#0F1620]/95 backdrop-blur-xl border border-sky-200/80 dark:border-sky-900/50 p-6 space-y-5 shadow-sm">
+              <div className="flex items-center justify-between flex-wrap gap-4">
                 <div>
-                  <h2 className="font-bold text-neutral-950 dark:text-white">
-                    AI Sentiment Analysis
-                  </h2>
+                  <div className="flex items-center gap-2">
+                    <Brain className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                    <h2 className="font-bold text-neutral-950 dark:text-white">
+                      Portfolio AI Sentiment Analysis
+                    </h2>
+                  </div>
                   <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
                     {portfolioNewsQuery.isLoading || sentimentQuery.isLoading
                       ? "Scoring portfolio headlines with Groq…"
                       : sentimentQuery.analysis
                         ? `${sentimentQuery.analysis.summary.length} headlines analyzed · ${
                             healthQuery.data?.models.sentiment || "Groq AI"
-                          }`
+                          } (60m cached)`
                         : "Track NSE holdings to see headline-level AI sentiment"}
                   </p>
                 </div>
+
                 {sentimentQuery.analysis && (
                   <div className="w-full sm:w-80">
                     <SentimentIndicator
@@ -802,9 +906,9 @@ const Index = () => {
                     description="Add NSE stocks with recent headlines to see structured AI sentiment and rationales."
                   />
                 )}
-            </TabsContent>
-          </Tabs>
-        </div>
+            </div>
+          </div>
+        )}
       </main>
 
       {/* Optional 4-step Guided Tour */}
@@ -835,7 +939,7 @@ const Index = () => {
       />
 
       {/* Footer */}
-      <footer className="mt-10 border-t border-sky-200/70 dark:border-neutral-800 bg-white/70 dark:bg-[#0B0E11]/90 backdrop-blur-md py-4">
+      <footer className="mt-8 border-t border-sky-200/70 dark:border-neutral-800 bg-white/70 dark:bg-[#0B0E11]/90 backdrop-blur-md py-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
           <span>
             © {new Date().getFullYear()} StockPulse India · Live NSE Intelligence &amp; AI Copilot
