@@ -24,6 +24,8 @@ interface AskCopilotDrawerProps {
   onOpenChange: (open: boolean) => void;
   portfolioSymbols: string[];
   onSelectStock: (symbol: string) => void;
+  pendingQuestion?: string | null;
+  onConsumePendingQuestion?: () => void;
 }
 
 interface Exchange {
@@ -40,6 +42,8 @@ export function AskCopilotDrawer({
   onOpenChange,
   portfolioSymbols,
   onSelectStock,
+  pendingQuestion,
+  onConsumePendingQuestion,
 }: AskCopilotDrawerProps) {
   const [input, setInput] = useState("");
   const [exchanges, setExchanges] = useState<Exchange[]>([]);
@@ -55,6 +59,15 @@ export function AskCopilotDrawer({
   useEffect(() => {
     return () => abortRef.current?.abort();
   }, []);
+
+  useEffect(() => {
+    if (open && pendingQuestion && pendingQuestion.trim()) {
+      const q = pendingQuestion.trim();
+      onConsumePendingQuestion?.();
+      void ask(q);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, pendingQuestion]);
 
   const suggestions = [
     portfolioSymbols.length > 0

@@ -122,3 +122,32 @@
     linear-gradient(180deg, #0b121b 0%, #090d12 45%, #070a0e 100%);
   background-attachment: fixed;
 }
+
+.bg-bento-dots {
+  background-image: radial-gradient(rgba(2, 132, 199, 0.16) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.dark .bg-bento-dots {
+  background-image: radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}

@@ -46,7 +46,7 @@ export function StockSearchCombobox({
   };
 
   return (
-    <div className="h-full bg-white/90 dark:bg-[#11161C]/95 backdrop-blur-sm rounded-2xl border border-sky-200/60 dark:border-neutral-800 p-5 flex flex-col justify-between shadow-sm">
+    <div className="h-full bg-white/90 dark:bg-[#0F1620]/95 backdrop-blur-xl rounded-[24px] border border-sky-200/80 dark:border-sky-900/50 p-5 sm:p-6 flex flex-col justify-between shadow-[0_10px_32px_-14px_rgba(2,132,199,0.12)]">
       <div>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
