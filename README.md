@@ -14,17 +14,17 @@
 
 ## Why StockPulse India?
 
-Indian retail investors typically bounce between broker terminals, Screener, Economic Times, Moneycontrol, and NDTV Profit to understand why their holdings moved. **StockPulse India** unifies live NSE pricing, portfolio P&L analytics, deduplicated financial news, and real-time LLM synthesis into one fast, dark-mode-ready dashboard.
+Indian retail investors typically bounce between broker terminals, Screener, Economic Times, Moneycontrol, Mint, and NDTV Profit to understand why their holdings moved. **StockPulse India** unifies live NSE pricing, portfolio P&L analytics, deduplicated financial news, and real-time LLM synthesis into a clean 4-view Bento web app (`Overview`, `Markets`, `Portfolio`, `AI Studio`).
 
 ### Key Highlights
 
-- **Live Indian Market Pulse Bar** — Real-time NIFTY 50, SENSEX, BANK NIFTY, and INDIA VIX benchmarks with automatic IST NSE session status (`Open` / `Closed`).
-- **Live NSE Quotes & Interactive Charts** — Real `.NS` market data with inline sparklines, 52-week range bars, and slide-over Stock Deep-Dive charts (`1D`, `5D`, `1M`, `6M`, `1Y`).
+- **4-View Asymmetric Bento UI & Live NSE Marquee** — Floating pill navigation (`Overview`, `Markets`, `Portfolio`, `AI Studio`), live scrolling NIFTY 50 / SENSEX / BANK NIFTY / INDIA VIX & watchlist ticker ribbon, IST NSE session status (`Open` / `Closed`), Ocean Sky light/dark themes, and an optional 15-second guided spotlight tour.
+- **Live NSE Quotes & Interactive Charts** — Real `.NS` market data with an above-the-fold live Recharts area chart tile, inline holding sparklines, 52-week range bars, and slide-over Stock Deep-Dive charts (`1D`, `5D`, `1M`, `6M`, `1Y`).
 - **Smart NSE Autocomplete & Portfolio P&L** — Instant search across 65+ curated NSE large/mid-caps (with live Yahoo Finance fallback), per-user `localStorage` persistence with a pre-loaded NIFTY starter watchlist, editable share quantity & average buy price, Day's P&L, Total Return %, and Sector Allocation donut chart.
-- **Multi-Source Deduplicated News Feed** — Aggregates 8 Indian financial RSS feeds in parallel (`Promise.allSettled`) with 5-minute caching, pre-compiled regex ticker tagging (handling edge cases like `M&M` and `L&T`), live search, source filters, and infinite scroll.
-- **Structured AI Sentiment + Card Overlays** — Batched Groq JSON classification with retry/backoff, 15-minute headline caching, Bullish/Neutral/Bearish distribution bars, on-demand single-headline scoring, and automatic sentiment overlays on news cards.
-- **Streamed AI Daily Portfolio Brief & Q&A Copilot (SSE)** — Server-Sent Events streaming for an executive daily portfolio brief plus a news-grounded **Ask StockPulse** RAG drawer with clickable inline source citations (`[1]`, `[2]`).
-- **Production Hardening** — `helmet`, tiered `express-rate-limit` (stricter limits on AI endpoints), Zod request validation, React Query caching, Error Boundary, Dark/Light theme toggle, Vitest unit & `supertest` integration tests, and GitHub Actions CI.
+- **Multi-Source Deduplicated News Feed** — Aggregates **9 Indian financial RSS feeds** (ET Markets/Stocks/Industry/Commodities/Economy, Moneycontrol Markets & Business, Mint Markets, NDTV Profit) in parallel (`Promise.allSettled`) with off-topic filtering, 5-minute caching, pre-compiled regex ticker tagging (handling `M&M` and `L&T`), live search, source filters, and infinite scroll.
+- **Structured AI Sentiment + Card Overlays** — On-demand batched Groq JSON classification (`openai/gpt-oss-20b`) with retry/backoff, **60-minute headline caching**, zero-cost financial lexicon fallback, Bullish/Neutral/Bearish distribution bars, single-headline scoring, and automatic sentiment overlays on news cards.
+- **Streamed AI Daily Portfolio Brief & Q&A Copilot (SSE)** — Server-Sent Events streaming for an executive daily portfolio brief (**30-minute caching**) plus a news-grounded **Ask StockPulse** RAG drawer and embedded Spotlight bar with clickable inline source citations (`[1]`, `[2]`).
+- **Production Hardening** — `helmet`, tiered `express-rate-limit` (20 req/min AI cap), Zod request validation, TanStack Query caching, Error Boundary, **18 automated Vitest/Supertest tests**, and GitHub Actions CI.
 
 ---
 
@@ -42,9 +42,9 @@ Indian retail investors typically bounce between broker terminals, Screener, Eco
 └──────┬─────────────────────┬─────────────────────┬───────┘
        │                     │                     │
        ▼                     ▼                     ▼
- Yahoo Finance v8      8 Indian RSS Feeds     Groq LLM API
- (Live NSE Quotes,     (ET, Moneycontrol,     (Batched JSON
-  Charts & Indices)     NDTV Profit)           + SSE Stream)
+ Yahoo Finance v8      9 Indian RSS Feeds     Groq LLM API
+ (Live NSE Quotes,     (ET, Moneycontrol,     (Batched JSON,
+  Charts & Indices)     Mint, NDTV Profit)     SSE & 60m Cache)
 ```
 
 ---
@@ -55,7 +55,7 @@ Indian retail investors typically bounce between broker terminals, Screener, Eco
 | :--- | :--- |
 | **Frontend** | React 18, TypeScript, Vite 5 (SWC), Tailwind CSS, shadcn/ui (Radix), TanStack Query, Recharts, `next-themes`, `date-fns`, Lucide |
 | **Backend** | Node.js 22, Express 5, Zod, Helmet, `express-rate-limit`, `rss-parser`, Axios |
-| **Market & News Data** | Yahoo Finance v8 NSE endpoints (`.NS`, `^NSEI`, `^BSESN`, `^NSEBANK`, `^INDIAVIX`), Economic Times, Moneycontrol, NDTV Profit |
+| **Market & News Data** | Yahoo Finance v8 NSE endpoints (`.NS`, `^NSEI`, `^BSESN`, `^NSEBANK`, `^INDIAVIX`), Economic Times, Moneycontrol, Mint Markets, NDTV Profit |
 | **AI / LLM** | Groq OpenAI-compatible Chat Completions (structured JSON mode + Server-Sent Events streaming) |
 | **Testing & CI** | Vitest, React Testing Library, Supertest, GitHub Actions |
 
@@ -74,9 +74,10 @@ Base URL: `/api` (local default: `http://localhost:5000/api`)
 | `POST` | `/stock` | Resolve a single NSE ticker into a real-time quote |
 | `POST` | `/stock/quotes` | Batch-refresh quotes for up to 30 watchlist symbols |
 | `GET` | `/news?page=1&source=...&q=...` | Paginated, deduplicated Indian financial news with search & source filtering |
+| `GET` | `/news/portfolio?symbols=...` | Batch-matched full-corpus articles across all tracked portfolio tickers |
 | `GET` | `/news/for-stock/:symbol` | Full-corpus articles tagged to a specific NSE ticker |
-| `POST` | `/sentiment` | Batched Groq sentiment classification (Zod-validated, max 20 headlines, cached) |
-| `POST` | `/ai/brief` | SSE-streamed daily executive portfolio brief |
+| `POST` | `/sentiment` | Batched Groq sentiment classification (Zod-validated, 60-min cached, lexicon fallback) |
+| `POST` | `/ai/brief` | SSE-streamed daily executive portfolio brief (30-min cached) |
 | `POST` | `/ai/ask` | SSE-streamed news-grounded Q&A copilot with cited articles |
 
 ---
