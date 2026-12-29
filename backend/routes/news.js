@@ -32,6 +32,19 @@ const CACHE_TTL_MS = 5 * 60 * 1000;
 
 let cache = { items: [], fetchedAt: 0 };
 
+function decodeHtmlEntities(str = "") {
+  return String(str)
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&apos;|&#0?39;|&#x27;|#39;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&#(\d+);/g, (_m, code) => String.fromCharCode(Number(code)))
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function deduplicateArticles(items) {
   const seen = new Set();
   return items.filter((item) => {
@@ -83,7 +96,9 @@ async function fetchAllNews(forceRefresh = false) {
   });
 
   const mapped = deduped.map((item, i) => {
-    const combinedText = `${item.title || ""} ${item.contentSnippet || ""}`;
+    const cleanTitle = decodeHtmlEntities(item.title || "");
+    const cleanSummary = decodeHtmlEntities(item.contentSnippet || "");
+    const combinedText = `${cleanTitle} ${cleanSummary}`;
     const stocks = detectStocks(combinedText);
     const isoDate =
       item.pubDate && !Number.isNaN(new Date(item.pubDate).getTime())
@@ -92,10 +107,10 @@ async function fetchAllNews(forceRefresh = false) {
 
     return {
       id: item.guid || item.link || `item-${i}`,
-      title: (item.title || "").trim(),
+      title: cleanTitle,
       source: item._source || "Market News",
       pubDate: isoDate,
-      summary: (item.contentSnippet || "").replace(/\s+/g, " ").trim(),
+      summary: cleanSummary,
       url: item.link || null,
       sentiment: null,
       confidence: null,

@@ -164,11 +164,14 @@ async function consumeSseStream(
         else if (line.startsWith("data:")) dataStr += line.slice(5).trim();
       }
       if (!dataStr) continue;
+      let parsed: Record<string, unknown> | null = null;
       try {
-        const parsed = JSON.parse(dataStr) as Record<string, unknown>;
-        handlers.onEvent(eventName, parsed);
+        parsed = JSON.parse(dataStr) as Record<string, unknown>;
       } catch {
-        // ignore malformed chunk
+        // ignore malformed JSON chunk
+      }
+      if (parsed) {
+        handlers.onEvent(eventName, parsed);
       }
     }
   }

@@ -8,6 +8,7 @@ const {
   setCachedBrief,
   getCachedAsk,
   setCachedAsk,
+  scoreHeadlineLexicon,
 } = require("../services/groq");
 
 const router = express.Router();
@@ -50,6 +51,65 @@ function initSse(res) {
 function sendEvent(res, event, payload) {
   res.write(`event: ${event}\n`);
   res.write(`data: ${JSON.stringify(payload)}\n\n`);
+}
+
+function streamTextChunks(res, text) {
+  const words = text.split(/(\s+)/);
+  for (let i = 0; i < words.length; i += 4) {
+    sendEvent(res, "delta", { text: words.slice(i, i + 4).join("") });
+  }
+}
+
+function buildFallbackBrief(portfolio, headlines) {
+  const scored = headlines.slice(0, 8).map((h, i) => ({
+    ...h,
+    idx: i + 1,
+    score: scoreHeadlineLexicon(h.title),
+  }));
+  const bull = scored.filter((s) => s.score.sentiment === "positive");
+  const bear = scored.filter((s) => s.score.sentiment === "negative");
+  const tone =
+    bull.length > bear.length
+      ? "constructively tilted"
+      : bear.length > bull.length
+        ? "cautious"
+        : "mixed to steady";
+
+  const tracked =
+    portfolio.length > 0
+      ? portfolio.map((p) => p.symbol).join(", ")
+      : "NIFTY 50 equities";
+
+  const catalysts = (bull.length > 0 ? bull : scored)
+    .slice(0, 3)
+    .map((h) => `- ${h.title} [${h.idx}]`)
+    .join("\n");
+
+  const risks = (bear.length > 0 ? bear : scored.slice(3))
+    .slice(0, 2)
+    .map((h) => `- ${h.title} [${h.idx}]`)
+    .join("\n");
+
+  return [
+    `**Market Pulse** — Live Indian financial feeds for ${tracked} look ${tone} across ${scored.length} recent headlines (${bull.length} positive, ${bear.length} cautious).`,
+    "",
+    "**Key Catalysts**",
+    catalysts || "- Monitoring live corporate and sector updates across active feeds.",
+    "",
+    "**Risks to Watch**",
+    risks || "- Watch intraday volatility and macro policy headlines across NSE sectors.",
+  ].join("\n");
+}
+
+function buildFallbackAnswer(question, sources) {
+  if (!sources || sources.length === 0) {
+    return "No recent headlines in the live Indian financial feeds directly matched your question.";
+  }
+  const bullets = sources
+    .slice(0, 4)
+    .map((s) => `• ${s.title} (${s.source}) [${s.index}]`)
+    .join("\n");
+  return `Here are the most relevant live headlines matching "${question}":\n\n${bullets}\n\nClick any cited source below to read the full report.`;
 }
 
 function rankRelevantArticles(articles, question, portfolioSymbols) {
@@ -122,11 +182,7 @@ router.post("/brief", async (req, res) => {
 
     const cachedBrief = getCachedBrief(briefKey);
     if (cachedBrief) {
-      // Stream cached brief smoothly at 0 Groq token cost
-      const words = cachedBrief.split(/(\s+)/);
-      for (let i = 0; i < words.length; i += 4) {
-        sendEvent(res, "delta", { text: words.slice(i, i + 4).join("") });
-      }
+      streamTextChunks(res, cachedBrief);
       sendEvent(res, "done", { ok: true, cached: true });
       return res.end();
     }
@@ -169,15 +225,22 @@ Rules: Stay under 160 words. Never give buy/sell advice. Do not invent facts.`;
 
     const userPrompt = `Tracked holdings: ${holdingsSummary}\n\nLatest headlines:\n${newsBlock}`;
 
-    const fullText = await streamGroqChat({
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt },
-      ],
-      maxTokens: 450,
-      temperature: 0.25,
-      onDelta: (delta) => sendEvent(res, "delta", { text: delta }),
-    });
+    let fullText = "";
+    try {
+      fullText = await streamGroqChat({
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+        ],
+        maxTokens: 450,
+        temperature: 0.25,
+        onDelta: (delta) => sendEvent(res, "delta", { text: delta }),
+      });
+    } catch (llmErr) {
+      console.warn(`AI brief falling back to live extractive brief: ${llmErr.message}`);
+      fullText = buildFallbackBrief(portfolio, headlines);
+      streamTextChunks(res, fullText);
+    }
 
     if (fullText.trim()) {
       setCachedBrief(briefKey, fullText);
@@ -230,10 +293,7 @@ router.post("/ask", async (req, res) => {
 
     const cachedAnswer = getCachedAsk(askKey);
     if (cachedAnswer) {
-      const words = cachedAnswer.split(/(\s+)/);
-      for (let i = 0; i < words.length; i += 4) {
-        sendEvent(res, "delta", { text: words.slice(i, i + 4).join("") });
-      }
+      streamTextChunks(res, cachedAnswer);
       sendEvent(res, "done", { ok: true, cached: true });
       return res.end();
     }
@@ -257,15 +317,22 @@ Be concise (under 150 words), factual, and neutral. Never give direct buy/sell f
       portfolio.length ? portfolio.join(", ") : "None"
     }\n\nLive news context:\n${contextBlock}\n\nQuestion: ${question}`;
 
-    const fullAnswer = await streamGroqChat({
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt },
-      ],
-      maxTokens: 450,
-      temperature: 0.2,
-      onDelta: (delta) => sendEvent(res, "delta", { text: delta }),
-    });
+    let fullAnswer = "";
+    try {
+      fullAnswer = await streamGroqChat({
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+        ],
+        maxTokens: 450,
+        temperature: 0.2,
+        onDelta: (delta) => sendEvent(res, "delta", { text: delta }),
+      });
+    } catch (llmErr) {
+      console.warn(`AI ask falling back to extractive live summary: ${llmErr.message}`);
+      fullAnswer = buildFallbackAnswer(question, sources);
+      streamTextChunks(res, fullAnswer);
+    }
 
     if (fullAnswer.trim()) {
       setCachedAsk(askKey, fullAnswer);
