@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -34,9 +35,11 @@ import {
   useMarketNews,
   usePortfolioNews,
   usePortfolioSentiment,
+  useTrendingStocks,
 } from "@/hooks/useMarketData";
 import { TickerMarquee } from "@/components/TickerMarquee";
 import { BentoShowcase, type AppView } from "@/components/BentoShowcase";
+import { TrendingStocksStrip } from "@/components/TrendingStocksStrip";
 import { QuickTour, type TourStep } from "@/components/QuickTour";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { StockSearchCombobox } from "@/components/StockSearchCombobox";
@@ -94,6 +97,8 @@ const EmptyState = ({
 const Index = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const { symbol: routeSymbol } = useParams<{ symbol?: string }>();
 
   // --- clean view navigation ---
   const [activeView, setActiveView] = useState<AppView>("overview");
@@ -101,10 +106,29 @@ const Index = () => {
   const [sentimentEnabled, setSentimentEnabled] = useState(false);
 
   // --- overlays & filters ---
-  const [selectedSymbol, setSelectedSymbol] = useState<string | null>(null);
+  const [selectedSymbol, setSelectedSymbol] = useState<string | null>(() =>
+    routeSymbol ? routeSymbol.trim().toUpperCase() : null
+  );
   const [copilotOpen, setCopilotOpen] = useState(false);
   const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
   const [tourOpen, setTourOpen] = useState(false);
+
+  // Sync direct /stock/:symbol route links with StockDetailSheet
+  useEffect(() => {
+    const clean = routeSymbol ? routeSymbol.trim().toUpperCase() : null;
+    setSelectedSymbol(clean);
+  }, [routeSymbol]);
+
+  const openStock = (sym: string) => {
+    const clean = sym.trim().toUpperCase();
+    setSelectedSymbol(clean);
+    navigate(`/stock/${encodeURIComponent(clean)}`);
+  };
+
+  const closeStock = () => {
+    setSelectedSymbol(null);
+    if (routeSymbol) navigate("/", { replace: true });
+  };
   const [newsSearch, setNewsSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [sourceFilter, setSourceFilter] = useState("all");
@@ -128,6 +152,7 @@ const Index = () => {
   // --- data hooks ---
   const healthQuery = useHealthCheck();
   const indicesQuery = useMarketIndices();
+  const trendingQuery = useTrendingStocks(8);
   const portfolio = usePortfolio();
 
   const marketNewsQuery = useMarketNews({
@@ -257,9 +282,9 @@ const Index = () => {
         badge: "Step 2",
         title: "Live NSE Interactive Charts (1D–1Y)",
         description:
-          "Switch tickers right inside this tile or click 1D–1Y to open the full interactive Recharts drawer with 52-week range, volume, and stock-specific news.",
+          "Switch tickers right inside this tile or click 1D–1Y to open the full interactive Recharts drawer with 52-week range, shareable PNG cards, and stock-specific news.",
         actionLabel: "Open TCS 1D–1Y Drawer",
-        onAction: () => setSelectedSymbol("TCS"),
+        onAction: () => openStock("TCS"),
       },
       {
         targetId: "tour-portfolio",
@@ -423,7 +448,7 @@ const Index = () => {
         <TickerMarquee
           indices={indicesQuery.data}
           holdings={portfolio.holdings}
-          onSelectStock={setSelectedSymbol}
+          onSelectStock={openStock}
         />
       </div>
 
@@ -458,13 +483,13 @@ const Index = () => {
             loadingNews={marketNewsQuery.isLoading}
             newsTotal={newsTotal}
             onAskQuestion={handleAskFromSpotlight}
-            onSelectStock={setSelectedSymbol}
+            onSelectStock={openStock}
             onNavigateView={navigateView}
             onStartTour={() => setTourOpen(true)}
           />
         )}
 
-        {/* VIEW 2: MARKETS (Benchmarks + Dedicated News Explorer) */}
+        {/* VIEW 2: MARKETS (Benchmarks + Trending + Dedicated News Explorer) */}
         {activeView === "markets" && (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
             {/* Benchmarks Header Row */}
@@ -508,6 +533,18 @@ const Index = () => {
                     );
                   })}
             </div>
+
+            {/* Trending in Today's News */}
+            <TrendingStocksStrip
+              items={trendingQuery.data?.trending || []}
+              isLoading={trendingQuery.isLoading}
+              onSelectStock={openStock}
+              onAskWhy={(sym) =>
+                handleAskFromSpotlight(
+                  `Why is ${sym} trending in today's Indian market news?`
+                )
+              }
+            />
 
             {/* News Controls Bar */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -613,7 +650,7 @@ const Index = () => {
                         key={item.id}
                         news={enrichWithSentiment(item)}
                         showStocks
-                        onSelectStock={setSelectedSymbol}
+                        onSelectStock={openStock}
                         onAnalyzeHeadline={handleScoreSingleHeadline}
                         isAnalyzing={scoringHeadline === item.title}
                       />
@@ -679,7 +716,7 @@ const Index = () => {
                       key={item.id}
                       news={enrichWithSentiment(item)}
                       showStocks
-                      onSelectStock={setSelectedSymbol}
+                      onSelectStock={openStock}
                       onAnalyzeHeadline={handleScoreSingleHeadline}
                       isAnalyzing={scoringHeadline === item.title}
                     />
@@ -839,7 +876,7 @@ const Index = () => {
                   <PortfolioStock
                     key={stock.symbol}
                     stock={stock}
-                    onSelect={() => setSelectedSymbol(stock.symbol)}
+                    onSelect={() => openStock(stock.symbol)}
                     onRemove={() => handleRemoveStock(stock.symbol)}
                     onUpdate={(patch) =>
                       portfolio.updateHolding(stock.symbol, patch)
@@ -921,19 +958,24 @@ const Index = () => {
       {/* Slide-over Drawers */}
       <StockDetailSheet
         symbol={selectedSymbol}
-        onClose={() => setSelectedSymbol(null)}
+        onClose={closeStock}
         isTracked={
           selectedSymbol ? portfolio.symbols.includes(selectedSymbol) : false
         }
         onAddStock={(sym) => handleAddStock(sym, 1)}
         onRemoveStock={handleRemoveStock}
+        onAskAboutStock={(sym) =>
+          handleAskFromSpotlight(
+            `Why is ${sym} moving in today's Indian market news?`
+          )
+        }
       />
 
       <AskCopilotDrawer
         open={copilotOpen}
         onOpenChange={setCopilotOpen}
         portfolioSymbols={portfolio.symbols}
-        onSelectStock={(sym) => setSelectedSymbol(sym)}
+        onSelectStock={openStock}
         pendingQuestion={pendingQuestion}
         onConsumePendingQuestion={() => setPendingQuestion(null)}
       />

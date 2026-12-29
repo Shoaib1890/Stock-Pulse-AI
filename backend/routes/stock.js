@@ -28,6 +28,7 @@ const batchQuotesSchema = z.object({
 router.get("/indices", async (_req, res) => {
   try {
     const data = await getMarketIndices();
+    res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
     res.json(data);
   } catch (err) {
     console.error("Indices error:", err.message);
@@ -52,6 +53,7 @@ router.get("/search", async (req, res) => {
       }
     }
 
+    res.set("Cache-Control", "public, max-age=300");
     res.json({ results: local.slice(0, 12) });
   } catch (err) {
     console.error("Search error:", err.message);

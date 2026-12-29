@@ -10,9 +10,13 @@ import {
 import { format, formatDistanceToNow } from "date-fns";
 import {
   Check,
+  Download,
   ExternalLink,
+  Link2,
   Newspaper,
   Plus,
+  Share2,
+  Sparkles,
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
@@ -29,6 +33,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useStockDetail } from "@/hooks/useMarketData";
 import { useQuery } from "@tanstack/react-query";
 import { fetchStockNews } from "@/lib/api";
+import { downloadStockShareCard } from "@/lib/shareCard";
+import { useToast } from "@/hooks/use-toast";
 import type { ChartRange } from "@/types/market";
 
 interface StockDetailSheetProps {
@@ -37,6 +43,7 @@ interface StockDetailSheetProps {
   isTracked: boolean;
   onAddStock: (symbol: string) => Promise<void>;
   onRemoveStock: (symbol: string) => void;
+  onAskAboutStock?: (symbol: string) => void;
 }
 
 const RANGES: { id: ChartRange; label: string }[] = [
@@ -66,8 +73,11 @@ export function StockDetailSheet({
   isTracked,
   onAddStock,
   onRemoveStock,
+  onAskAboutStock,
 }: StockDetailSheetProps) {
   const [range, setRange] = useState<ChartRange>("1mo");
+  const [copied, setCopied] = useState(false);
+  const { toast } = useToast();
   const detailQuery = useStockDetail(symbol, range);
   const newsQuery = useQuery({
     queryKey: ["stock-sheet-news", symbol],
@@ -87,6 +97,46 @@ export function StockDetailSheet({
     quote && w52Low != null && w52High != null && w52High > w52Low
       ? Math.max(0, Math.min(100, ((quote.price - w52Low) / (w52High - w52Low)) * 100))
       : null;
+
+  const shareUrl = symbol
+    ? `${window.location.origin}/stock/${encodeURIComponent(symbol)}`
+    : window.location.origin;
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      toast({
+        title: "Link copied",
+        description: `Direct link for ${symbol} copied to clipboard.`,
+      });
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast({
+        title: "Could not copy link",
+        description: shareUrl,
+      });
+    }
+  };
+
+  const handleDownloadCard = () => {
+    if (!detail) return;
+    downloadStockShareCard(detail);
+    toast({
+      title: "Share card saved",
+      description: `Downloaded StockPulse-${detail.quote.symbol}-${detail.range}.png`,
+    });
+  };
+
+  const handlePostOnX = () => {
+    if (!detail || !quote) return;
+    const sign = detail.rangeChange >= 0 ? "+" : "";
+    const text = `${quote.symbol} (NSE): ₹${quote.price.toLocaleString("en-IN")} (${sign}${detail.rangeChangePercent.toFixed(2)}% · ${detail.range.toUpperCase()}) — Live chart & AI news pulse on StockPulse India #Nifty50 #StockMarketIndia`;
+    const intent = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+      text
+    )}&url=${encodeURIComponent(shareUrl)}`;
+    window.open(intent, "_blank", "noopener,noreferrer");
+  };
 
   return (
     <Sheet open={Boolean(symbol)} onOpenChange={(open) => !open && onClose()}>
@@ -302,6 +352,56 @@ export function StockDetailSheet({
                 </div>
               )}
             </>
+          )}
+
+          {/* Share & Ask AI Action Bar */}
+          {detail && quote && (
+            <div className="flex items-center gap-2 flex-wrap pt-1">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleDownloadCard}
+                className="h-8 text-xs rounded-xl border-sky-200 dark:border-neutral-700 hover:border-sky-500"
+              >
+                <Download className="h-3.5 w-3.5 mr-1.5 text-sky-600 dark:text-sky-400" />
+                Save PNG Card
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleCopyLink}
+                className="h-8 text-xs rounded-xl border-sky-200 dark:border-neutral-700 hover:border-sky-500"
+              >
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 mr-1.5 text-emerald-600" />
+                ) : (
+                  <Link2 className="h-3.5 w-3.5 mr-1.5 text-sky-600 dark:text-sky-400" />
+                )}
+                {copied ? "Copied!" : "Copy Link"}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handlePostOnX}
+                className="h-8 text-xs rounded-xl border-sky-200 dark:border-neutral-700 hover:border-sky-500"
+              >
+                <Share2 className="h-3.5 w-3.5 mr-1.5 text-sky-600 dark:text-sky-400" />
+                Share on X
+              </Button>
+              {onAskAboutStock && (
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    onClose();
+                    onAskAboutStock(quote.symbol);
+                  }}
+                  className="h-8 text-xs rounded-xl bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-400 text-white dark:text-neutral-950 font-semibold ml-auto"
+                >
+                  <Sparkles className="h-3.5 w-3.5 mr-1.5" />
+                  Ask AI Why
+                </Button>
+              )}
+            </div>
           )}
 
           {/* Related News */}

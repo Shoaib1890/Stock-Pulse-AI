@@ -2,6 +2,7 @@ const express = require("express");
 const Parser = require("rss-parser");
 const {
   detectStocks,
+  getCatalogEntry,
   normalizeSymbol,
   getKeywordsForSymbol,
   compileKeywordRegex,
@@ -125,6 +126,50 @@ function matchArticlesForSymbols(allNews, rawSymbols) {
   });
 }
 
+function computeTrendingStocks(allNews, limit = 8) {
+  const tally = new Map();
+  for (const article of allNews) {
+    for (const sym of article.stocks || []) {
+      const existing = tally.get(sym);
+      if (existing) {
+        existing.mentions += 1;
+      } else {
+        const entry = getCatalogEntry(sym);
+        tally.set(sym, {
+          symbol: sym,
+          name: entry?.name || sym,
+          sector: entry?.sector || "NSE Equity",
+          mentions: 1,
+          latestHeadline: article.title,
+          latestSource: article.source,
+          latestPubDate: article.pubDate,
+        });
+      }
+    }
+  }
+  return Array.from(tally.values())
+    .sort((a, b) => b.mentions - a.mentions || a.symbol.localeCompare(b.symbol))
+    .slice(0, limit);
+}
+
+// GET /api/news/trending — most-discussed NSE tickers across live Indian financial feeds (0 extra API calls)
+router.get("/trending", async (req, res) => {
+  try {
+    const limit = Math.min(15, Math.max(1, parseInt(req.query.limit, 10) || 8));
+    const allNews = await fetchAllNews();
+    const trending = computeTrendingStocks(allNews, limit);
+    res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
+    res.json({
+      trending,
+      articleCount: allNews.length,
+      updatedAt: cache.fetchedAt ? new Date(cache.fetchedAt).toISOString() : new Date().toISOString(),
+    });
+  } catch (err) {
+    console.error("Error computing trending stocks:", err.message);
+    res.status(500).json({ error: "Failed to compute trending stocks" });
+  }
+});
+
 // GET /api/news?page=1&source=...&q=...&symbol=...
 router.get("/", async (req, res) => {
   try {
@@ -158,6 +203,7 @@ router.get("/", async (req, res) => {
     const start = (page - 1) * PAGE_SIZE;
     const items = filtered.slice(start, start + PAGE_SIZE);
 
+    res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
     res.json({
       items,
       page,
@@ -211,3 +257,4 @@ router.get("/for-stock/:symbol", async (req, res) => {
 module.exports = router;
 module.exports.fetchAllNews = fetchAllNews;
 module.exports.deduplicateArticles = deduplicateArticles;
+module.exports.computeTrendingStocks = computeTrendingStocks;

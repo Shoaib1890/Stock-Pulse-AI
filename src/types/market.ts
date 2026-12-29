@@ -121,3 +121,19 @@ export interface HealthResponse {
   aiConfigured: boolean;
   timestamp: string;
 }
+
+export interface TrendingStock {
+  symbol: string;
+  name: string;
+  sector: string;
+  mentions: number;
+  latestHeadline: string;
+  latestSource: string;
+  latestPubDate: string | null;
+}
+
+export interface TrendingResponse {
+  trending: TrendingStock[];
+  articleCount: number;
+  updatedAt: string;
+}

@@ -6,6 +6,8 @@ const {
   streamGroqChat,
   getCachedBrief,
   setCachedBrief,
+  getCachedAsk,
+  setCachedAsk,
 } = require("../services/groq");
 
 const router = express.Router();
@@ -217,6 +219,25 @@ router.post("/ask", async (req, res) => {
 
     sendEvent(res, "sources", { sources });
 
+    // Cache identical normalized questions against the same top source set (protects free tier on viral traffic)
+    const askKey = [
+      question.toLowerCase().replace(/\s+/g, " ").trim(),
+      sources
+        .slice(0, 4)
+        .map((s) => s.id)
+        .join("|"),
+    ].join("::");
+
+    const cachedAnswer = getCachedAsk(askKey);
+    if (cachedAnswer) {
+      const words = cachedAnswer.split(/(\s+)/);
+      for (let i = 0; i < words.length; i += 4) {
+        sendEvent(res, "delta", { text: words.slice(i, i + 4).join("") });
+      }
+      sendEvent(res, "done", { ok: true, cached: true });
+      return res.end();
+    }
+
     const contextBlock = relevant
       .map(
         (n, i) =>
@@ -236,7 +257,7 @@ Be concise (under 150 words), factual, and neutral. Never give direct buy/sell f
       portfolio.length ? portfolio.join(", ") : "None"
     }\n\nLive news context:\n${contextBlock}\n\nQuestion: ${question}`;
 
-    await streamGroqChat({
+    const fullAnswer = await streamGroqChat({
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt },
@@ -246,7 +267,11 @@ Be concise (under 150 words), factual, and neutral. Never give direct buy/sell f
       onDelta: (delta) => sendEvent(res, "delta", { text: delta }),
     });
 
-    sendEvent(res, "done", { ok: true });
+    if (fullAnswer.trim()) {
+      setCachedAsk(askKey, fullAnswer);
+    }
+
+    sendEvent(res, "done", { ok: true, cached: false });
     res.end();
   } catch (err) {
     console.error("AI ask error:", err.message);

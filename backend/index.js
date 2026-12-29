@@ -42,11 +42,11 @@ const apiLimiter = rateLimit({
 });
 
 const aiLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  max: isTest ? 1000 : 20,
+  windowMs: 10 * 60 * 1000,
+  max: isTest ? 1000 : 25,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: "AI rate limit reached. Please wait a minute before trying again." },
+  message: { error: "AI rate limit reached. Please wait a few minutes before trying again." },
 });
 
 app.use("/api", apiLimiter);

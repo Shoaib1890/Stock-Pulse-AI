@@ -5,12 +5,14 @@ const DEFAULT_MODEL = "openai/gpt-oss-20b";
 const SENTIMENT_MODEL = process.env.GROQ_MODEL || DEFAULT_MODEL;
 const CHAT_MODEL = process.env.GROQ_CHAT_MODEL || process.env.GROQ_MODEL || DEFAULT_MODEL;
 
-// Aggressive free-tier-friendly caching: 60 min for headline sentiment, 30 min for daily briefs
+// Aggressive free-tier-friendly caching: 60 min for sentiment, 30 min for briefs & Copilot Q&A
 const SENTIMENT_CACHE_TTL_MS = 60 * 60 * 1000;
 const BRIEF_CACHE_TTL_MS = 30 * 60 * 1000;
+const ASK_CACHE_TTL_MS = 30 * 60 * 1000;
 
 const sentimentCache = new Map();
 const briefCache = new Map();
+const askCache = new Map();
 
 function cacheKey(headline) {
   return String(headline).replace(/\s+/g, " ").trim().toLowerCase();
@@ -59,6 +61,24 @@ function setCachedBrief(key, value) {
     briefCache.delete(oldestKey);
   }
   briefCache.set(key, { value, expires: Date.now() + BRIEF_CACHE_TTL_MS });
+}
+
+function getCachedAsk(key) {
+  const entry = askCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expires) {
+    askCache.delete(key);
+    return null;
+  }
+  return entry.value;
+}
+
+function setCachedAsk(key, value) {
+  if (askCache.size > 150) {
+    const oldestKey = askCache.keys().next().value;
+    askCache.delete(oldestKey);
+  }
+  askCache.set(key, { value, expires: Date.now() + ASK_CACHE_TTL_MS });
 }
 
 // Zero-cost financial lexicon fallback when Groq free-tier quota is exhausted or unavailable
@@ -271,6 +291,8 @@ module.exports = {
   clearSentimentCache,
   getCachedBrief,
   setCachedBrief,
+  getCachedAsk,
+  setCachedAsk,
   scoreHeadlineLexicon,
   withRetry,
   parseBatchPayload,

@@ -7,6 +7,7 @@ import {
   fetchNewsPage,
   fetchPortfolioNews,
   fetchStockDetail,
+  fetchTrendingStocks,
   searchStocks,
 } from "@/lib/api";
 import type {
@@ -149,5 +150,14 @@ export function useStockDetail(symbol: string | null, range: ChartRange) {
     enabled: Boolean(symbol),
     staleTime: 2 * 60 * 1000,
     retry: 1,
+  });
+}
+
+export function useTrendingStocks(limit = 8) {
+  return useQuery({
+    queryKey: ["trending-stocks", limit],
+    queryFn: () => fetchTrendingStocks(limit),
+    staleTime: 2 * 60 * 1000,
+    retry: 2,
   });
 }

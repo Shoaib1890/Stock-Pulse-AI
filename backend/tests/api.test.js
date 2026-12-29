@@ -8,7 +8,7 @@ const {
   normalizeSymbol,
   searchCatalog,
 } = require("../data/nseStocks");
-const { deduplicateArticles } = require("../routes/news");
+const { deduplicateArticles, computeTrendingStocks } = require("../routes/news");
 const {
   parseBatchPayload,
   normalizeSentimentItem,
@@ -51,6 +51,17 @@ describe("News & Market Helpers", () => {
       { title: "Sensex closes higher" },
     ]);
     expect(deduped).toHaveLength(2);
+  });
+
+  it("ranks trending NSE stocks by live article mention count", () => {
+    const trending = computeTrendingStocks([
+      { title: "Reliance Jio expands", source: "ET", pubDate: null, stocks: ["RELIANCE"] },
+      { title: "Reliance retail surges", source: "Mint", pubDate: null, stocks: ["RELIANCE", "TCS"] },
+      { title: "HDFC Bank NIM steady", source: "MC", pubDate: null, stocks: ["HDFCBANK"] },
+    ]);
+    expect(trending[0].symbol).toBe("RELIANCE");
+    expect(trending[0].mentions).toBe(2);
+    expect(trending).toHaveLength(3);
   });
 
   it("evaluates NSE market hours accurately in IST", () => {

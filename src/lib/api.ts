@@ -9,6 +9,7 @@ import type {
   StockDetail,
   StockQuote,
   StockSearchResult,
+  TrendingResponse,
 } from "@/types/market";
 
 export const BASE_URL =
@@ -103,6 +104,10 @@ export function fetchPortfolioNews(symbols: string[]): Promise<NewsItem[]> {
   return requestJson<NewsItem[]>(
     `/news/portfolio?symbols=${encodeURIComponent(symbols.join(","))}`
   );
+}
+
+export function fetchTrendingStocks(limit = 8): Promise<TrendingResponse> {
+  return requestJson<TrendingResponse>(`/news/trending?limit=${limit}`);
 }
 
 export async function analyzeSentiment(
